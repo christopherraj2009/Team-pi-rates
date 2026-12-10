@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive graphical simulations of engineering mathematics: Fourier series, vibrations, Monte Carlo, Taylor series and Newton-Raphson." />
+  <title>π-Rates Math Lab — Student Portal | Interactive Engineering Mathematics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>π</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger-btn" id="menuBtn" aria-label="Open navigation menu" title="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <span class="portal-badge">USER / STUDENT PORTAL</span>
+      <span class="topbar-title">π-Rates Math Lab</span>
+      <span class="topbar-tab" id="currentTab">Home</span>
+    </div>
+    <div class="topbar-right">
+      <span class="status-pill" id="studentUserChip" style="background:var(--surface);color:var(--muted);border:1px solid var(--border);">Guest Mode</span>
+      <span class="status-pill" id="backendStatusPill">● Connecting...</span>
+      <button class="ghost-btn" id="fullscreenBtn" title="Fullscreen for expo display">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div>
+        <h1>π-Rates Math Lab</h1>
+        <p>Engineering Mathematics · Visual Simulations</p>
+      </div>
+      <button class="close-drawer-btn" id="closeDrawer" aria-label="Close menu">✕</button>
+    </div>
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-btn" data-target="home"><span class="kbd">0</span> Home</button>
+    <div class="nav-section-label">Simulations</div>
+    <button class="nav-btn" data-target="fourier"><span class="kbd">1</span> Fourier Series &amp; Epicycles</button>
+    <button class="nav-btn" data-target="vibration"><span class="kbd">2</span> Spring–Mass–Damper (ODE)</button>
+    <button class="nav-btn" data-target="montecarlo"><span class="kbd">3</span> Monte Carlo Estimation of π</button>
+    <button class="nav-btn" data-target="taylor"><span class="kbd">4</span> Taylor Series Approximation</button>
+    <button class="nav-btn" data-target="newton"><span class="kbd">5</span> Newton–Raphson vs Bisection</button>
+    <div class="nav-section-label">Challenge</div>
+    <button class="nav-btn" data-target="quiz"><span class="kbd">6</span> 🏆 Expo Concept Challenge</button>
+    <div class="sidebar-footer">
+      <div style="display:flex;flex-direction:column;gap:0.45rem;margin-bottom:0.65rem;">
+        <button class="secondary" id="studentHomeSwitchBtn" style="width:100%;">← Home / Switch Account</button>
+        <a href="/?portal=admin" style="display:block;text-align:center;text-decoration:none;padding:0.5rem 0.75rem;border-radius:8px;font-size:0.84rem;font-weight:600;color:#c084fc;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.35);">Admin Login →</a>
+      </div>
+      Shortcuts: <b>0–6</b> jump to a module · <b>Space</b> play / pause · <b>Esc</b> close menu.
+    </div>
+  </aside>
+
+  <main>
+    <!-- ================= LIVE ARCADE HUD ================= -->
+    <div class="arcade-hud" id="arcadeHud">
+      <div class="arcade-hud-left">
+        <span class="arcade-rank-pill" id="arcRankPill">⚓ Rank: Deck Cadet</span>
+        <span class="arcade-metric">XP: <b id="arcXpVal">0</b></span>
+        <span class="arcade-metric">Streak: <b id="arcStreakVal">0</b>🔥</span>
+        <div class="arcade-badges" id="arcBadgeBar" title="Click a badge to jump to that topic's mini-game">
+          <button type="button" class="arcade-badge-chip" data-arc-jump="fourier" id="arcBadge-fourier">🎵 Wave Surgeon</button>
+          <button type="button" class="arcade-badge-chip" data-arc-jump="vibration" id="arcBadge-vibration">🏗️ Quake Tamer</button>
+          <button type="button" class="arcade-badge-chip" data-arc-jump="montecarlo" id="arcBadge-montecarlo">🎯 π-Sniper</button>
+          <button type="button" class="arcade-badge-chip" data-arc-jump="taylor" id="arcBadge-taylor">🎢 Coaster Fit</button>
+          <button type="button" class="arcade-badge-chip" data-arc-jump="newton" id="arcBadge-newton">⚡ Tangent Sniper</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.45rem;align-items:center;">
+        <button type="button" class="ghost-btn" id="arcSfxBtn" title="Toggle WebAudio game sound effects">🔊 SFX On</button>
+      </div>
+    </div>
+
+    <!-- ================= HOME ================= -->
+    <section id="home" class="unit-section" data-title="Home">
+      <div class="hero">
+        <div class="hero-pill"><span class="hero-dot"></span> Interactive · Visual · Engineering-focused</div>
+        <h1>See the maths <em>move</em>.</h1>
+        <p class="hero-sub">Five live simulations that turn core engineering-mathematics topics — Fourier series,
+          differential equations, probability, series approximation and numerical methods — into graphics you can
+          drag, tune and watch. Every module shows the governing equation, live numbers and where engineers use it.</p>
+      </div>
+      <div class="module-grid">
+        <button class="module-card" data-target="fourier">
+          <span class="mc-num">01 · SIGNALS</span>
+          <h3>Fourier Series &amp; Epicycles</h3>
+          <p>Build square, sawtooth and triangle waves from rotating circles. Watch the Gibbs overshoot and Parseval's power theorem live.</p>
+          <span class="tag">Communication · Power electronics · Vibration analysis</span>
+        </button>
+        <button class="module-card" data-target="vibration">
+          <span class="mc-num">02 · DIFFERENTIAL EQUATIONS</span>
+          <h3>Spring–Mass–Damper</h3>
+          <p>Solve m·x″ + c·x′ + k·x = F₀cos ωt in real time. Explore under/critical/over-damping and resonance.</p>
+          <span class="tag">Mechanical · Civil · Automotive suspension</span>
+        </button>
+        <button class="module-card" data-target="montecarlo">
+          <span class="mc-num">03 · PROBABILITY</span>
+          <h3>Monte Carlo Estimation of π</h3>
+          <p>Throw thousands of random darts and see π emerge — and why error shrinks only as 1/√N.</p>
+          <span class="tag">Reliability · Risk · Uncertainty analysis</span>
+        </button>
+        <button class="module-card" data-target="taylor">
+          <span class="mc-num">04 · CALCULUS</span>
+          <h3>Taylor Series Approximation</h3>
+          <p>Add polynomial terms one by one and watch them hug the function. Visualise the radius of convergence.</p>
+          <span class="tag">Linearisation · Control systems · Computing</span>
+        </button>
+        <button class="module-card" data-target="newton">
+          <span class="mc-num">05 · NUMERICAL METHODS</span>
+          <h3>Newton–Raphson vs Bisection</h3>
+          <p>Step through tangent lines to a root. Compare quadratic vs linear convergence — and see Newton fail.</p>
+          <span class="tag">Power-flow · FEA · Circuit simulation</span>
+        </button>
+        <button class="module-card" data-target="quiz">
+          <span class="mc-num">06 · CHALLENGE</span>
+          <h3>🏆 Expo Concept Challenge</h3>
+          <p>Ten quick questions for visitors. Instant explanations and a best-score tracker.</p>
+          <span class="tag">For visitors</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 01 FOURIER ================= -->
+    <section id="fourier" class="unit-section" data-title="Fourier Series & Epicycles">
+      <h2>01 · Fourier Series &amp; Epicycles</h2>
+      <p class="subtitle">Any periodic signal can be written as a sum of sines. Each harmonic is a rotating circle (a phasor);
+        chain them tip-to-tail and the last tip traces the waveform.</p>
+      <div class="concept-box">
+        <div class="concept-head">
+          <div class="concept-title-wrap"><span class="concept-tag">📘 Concept &amp; Definition</span><h3 style="margin:0;">Fourier Series Decomposition</h3></div>
+        </div>
+        <div class="concept-grid">
+          <div class="concept-item">
+            <strong class="c-lbl">Formal Definition</strong>
+            A <b>Fourier Series</b> represents any periodic function f(t) of period 2π satisfying Dirichlet conditions as an infinite sum of harmonic sinusoids (sine and cosine waves at integer multiples n = 1, 2, 3, … of the fundamental frequency).
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Governing Equation &amp; Symbols</strong>
+            <div class="concept-formula">f(t) = a₀ + Σ [aₙ cos(nt) + bₙ sin(nt)]</div>
+            <b>a₀</b> = DC average; <b>aₙ, bₙ</b> = Euler–Fourier coefficients obtained via orthogonality; <b>rₙ = √(aₙ² + bₙ²)</b> = phasor radius.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Concept Explanation</strong>
+            Each term rₙ sin(nt + φₙ) acts like a spinning circle (epicycle) rotating n times per cycle. By <b>Parseval's Theorem</b>, total signal energy equals the sum of harmonic powers, while sharp jump discontinuities cause the ~9% <b>Gibbs phenomenon</b> overshoot.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Real-World Engineering Uses</strong>
+            Used in <b>MP3/AAC audio &amp; JPEG image compression</b> (keeping dominant frequency components), <b>AC power harmonic/THD filters</b> in inverters, <b>MRI image reconstruction</b>, and <b>predictive vibration diagnostics</b> for rotating turbines.
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <label for="fsWave">Waveform / Function f(t)</label>
+          <div class="expr-row">
+            <input type="text" class="expr-input" id="fsWave" value="" placeholder="Type: square, sawtooth, triangle, or f(t) e.g. t" />
+            <button class="secondary" id="fsApply" type="button">Apply</button>
+          </div>
+          <div id="fsExprErr" class="hint" style="color:var(--warn);min-height:1rem;"></div>
+          <div class="ctrl">
+            <div class="ctrl-head"><label for="fsN">Number of terms N</label><span class="val" id="fsN-val"></span></div>
+            <input type="range" id="fsN" min="1" max="60" value="3" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><label for="fsSpeed">Rotation speed</label><span class="val" id="fsSpeed-val"></span></div>
+            <input type="range" id="fsSpeed" min="0.1" max="2" step="0.1" value="0.6" />
+          </div>
+          <div class="btn-row">
+            <button class="primary" id="fsPlay">⏸ Pause</button>
+            <button class="secondary" id="fsMinus">N − 1</button>
+            <button class="secondary" id="fsPlus">N + 1</button>
+          </div>
+          <div class="formula" id="fsFormula"></div>
+          <div class="stats">
+            <div class="stat"><span>Gibbs overshoot (of jump)</span><b id="fsOver">—</b></div>
+            <div class="stat"><span>RMS error vs ideal</span><b id="fsRms">—</b></div>
+            <div class="stat"><span>Power captured (Parseval)</span><b id="fsPow">—</b></div>
+            <div class="stat"><span>Highest harmonic</span><b id="fsMax">—</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Phasor epicycles → time signal</h3>
+          <canvas id="fsCanvas" data-aspect="0.5"></canvas>
+          <h3 class="mt">Amplitude spectrum |bₙ| (what a spectrum analyser shows)</h3>
+          <canvas id="fsSpec" data-aspect="0.28"></canvas>
+        </div>
+      </div>
+      <!-- Background Calculation Analyzer 01 -->
+      <div class="calc-box" id="fsCalcBox">
+        <div class="calc-head">
+          <div class="calc-title-wrap">
+            <span class="calc-tag">🧮 Background Math</span>
+            <h3 style="margin:0;">Fourier Step-by-Step Calculation Analyzer</h3>
+          </div>
+          <span class="hint" style="margin:0;">Updates live as you change N, f(t), or phase θ</span>
+        </div>
+        <div id="fsCalcBody" class="calc-steps"></div>
+        <div id="fsCalcTableWrap" class="calc-table-wrap"></div>
+      </div>
+
+      <!-- Crazy Activity 01: Harmonic Laser Synth -->
+      <div class="arcade-box" id="arcFourierBox">
+        <div class="arcade-head">
+          <div class="arcade-title-wrap">
+            <span class="arcade-tag">🎮 Topic Game 01</span>
+            <h3 style="margin:0;">Harmonic Laser Synth — Match the Mystery Wave!</h3>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="secondary" id="arcFourAudioBtn">🔊 Play Wave Sound</button>
+            <button type="button" class="primary" id="arcFourNewBtn">🎲 Next Mystery Wave</button>
+          </div>
+        </div>
+        <div class="arcade-grid">
+          <div class="arcade-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.8rem;color:var(--muted);">Round: <b id="arcFourRound" style="color:var(--text);">1 / 4</b></span>
+              <span style="font-size:0.84rem;font-weight:700;color:var(--accent);">Match: <span id="arcFourPct">0%</span></span>
+            </div>
+            <div class="arcade-meter-bar"><div class="arcade-meter-fill" id="arcFourMeter"></div></div>
+            <div class="ctrl"><div class="ctrl-head"><label for="arcFourB1">Harmonic b₁ (fundamental)</label><span class="val" id="arcFourB1-val"></span></div>
+              <input type="range" id="arcFourB1" min="0" max="1.6" step="0.1" value="1.0" /></div>
+            <div class="ctrl"><div class="ctrl-head"><label for="arcFourB3">Harmonic b₃ (3rd odd)</label><span class="val" id="arcFourB3-val"></span></div>
+              <input type="range" id="arcFourB3" min="-0.8" max="0.8" step="0.1" value="0.0" /></div>
+            <div class="ctrl"><div class="ctrl-head"><label for="arcFourB5">Harmonic b₅ (5th odd)</label><span class="val" id="arcFourB5-val"></span></div>
+              <input type="range" id="arcFourB5" min="-0.6" max="0.6" step="0.1" value="0.0" /></div>
+            <div class="ctrl"><div class="ctrl-head"><label for="arcFourB7">Harmonic b₇ (7th odd)</label><span class="val" id="arcFourB7-val"></span></div>
+              <input type="range" id="arcFourB7" min="-0.5" max="0.5" step="0.1" value="0.0" /></div>
+            <div class="arcade-banner" id="arcFourStatus">Dial harmonics b₁..b₇ until your cyan wave locks onto the neon pink mystery signal (≥ 92%)!</div>
+          </div>
+          <div class="arcade-panel">
+            <canvas id="arcFourCanvas" data-aspect="0.46"></canvas>
+            <p class="hint">Pink dashed = Target Mystery Signal · Cyan glow = Your Harmonic Synth. Notice how higher harmonics sharpen corners!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <strong>Engineering insight</strong>
+        <ul>
+          <li>A square wave has <b>only odd harmonics</b>, decaying as 1/n (it has jumps). A triangle wave decays as 1/n² (continuous) — smoother signals need far fewer harmonics.</li>
+          <li><b>Gibbs phenomenon:</b> however large N gets, the partial sum overshoots a jump by about 9% of the jump. This is the "ringing" seen in filtered signals and JPEG images.</li>
+          <li>Used in: harmonic distortion (THD) in power electronics, clock-signal EMI, audio/image compression, and vibration spectrum (FFT) analysis.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 02 VIBRATION ================= -->
+    <section id="vibration" class="unit-section" data-title="Spring–Mass–Damper (ODE)">
+      <h2>02 · Spring–Mass–Damper: Second-Order ODE</h2>
+      <p class="subtitle">The equation m·x″ + c·x′ + k·x = F₀·cos(ωt) models suspensions, buildings, machines and RLC circuits.
+        It is solved live with the 4th-order Runge–Kutta method.</p>
+      <div class="concept-box">
+        <div class="concept-head">
+          <div class="concept-title-wrap"><span class="concept-tag">📘 Concept &amp; Definition</span><h3 style="margin:0;">Linear Second-Order Differential Equation &amp; Resonance</h3></div>
+        </div>
+        <div class="concept-grid">
+          <div class="concept-item">
+            <strong class="c-lbl">Formal Definition</strong>
+            The <b>Spring–Mass–Damper system</b> is a canonical second-order linear ODE describing displacement x(t) of mass m attached to an elastic spring (stiffness k) and viscous dashpot (damping c) under harmonic external force F₀ cos(ωt).
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Governing Equation &amp; Symbols</strong>
+            <div class="concept-formula">m·x″ + c·x′ + k·x = F₀ cos(ωt)</div>
+            <b>ωₙ = √(k/m)</b> = natural frequency; <b>ζ = c / 2√(km)</b> = damping ratio; <b>r = ω / ωₙ</b> = frequency ratio.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Concept Explanation</strong>
+            Characteristic roots of ms² + cs + k = 0 decide motion: complex roots (<b>ζ &lt; 1</b>) oscillate and decay; repeated roots (<b>ζ = 1</b>) return fastest without overshoot; real roots (<b>ζ &gt; 1</b>) creep back slowly. When forcing ω approaches ωₙ with low damping, amplitude surges into <b>resonance</b>.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Real-World Engineering Uses</strong>
+            Governs <b>automotive shock absorbers &amp; suspension tuning</b>, <b>seismic base isolation and tuned mass dampers</b> in skyscrapers (such as Taipei 101), <b>robotic actuator damping</b>, and <b>RLC analog electrical resonators</b>.
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <label>Presets</label>
+          <div class="chips">
+            <button class="chip" data-vpreset="under">Underdamped</button>
+            <button class="chip" data-vpreset="critical">Critically damped</button>
+            <button class="chip" data-vpreset="over">Overdamped</button>
+            <button class="chip" data-vpreset="undamped">Undamped</button>
+            <button class="chip" data-vpreset="resonance">Resonance</button>
+            <button class="chip" data-vpreset="beats">Beats</button>
+          </div>
+          <div class="ctrl"><div class="ctrl-head"><label for="vM">Mass m (kg)</label><span class="val" id="vM-val"></span></div>
+            <input type="range" id="vM" min="0.5" max="5" step="0.1" value="1" /></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="vK">Stiffness k (N/m)</label><span class="val" id="vK-val"></span></div>
+            <input type="range" id="vK" min="5" max="100" step="1" value="25" /></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="vC">Damping c (N·s/m)</label><span class="val" id="vC-val"></span></div>
+            <input type="range" id="vC" min="0" max="40" step="0.1" value="2" /></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="vX0">Initial displacement x₀ (m)</label><span class="val" id="vX0-val"></span></div>
+            <input type="range" id="vX0" min="-1" max="1" step="0.05" value="0.8" /></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="vF">Force amplitude F₀ (N)</label><span class="val" id="vF-val"></span></div>
+            <input type="range" id="vF" min="0" max="20" step="0.5" value="0" /></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="vW">Forcing frequency ω (rad/s)</label><span class="val" id="vW-val"></span></div>
+            <input type="range" id="vW" min="0" max="15" step="0.1" value="3" /></div>
+          <div class="btn-row">
+            <button class="primary" id="vPlay">⏸ Pause</button>
+            <button class="secondary" id="vReset">↺ Release again</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><span>Natural freq. ωₙ = √(k/m)</span><b id="vWn">—</b></div>
+            <div class="stat"><span>Damping ratio ζ = c / 2√(km)</span><b id="vZeta">—</b></div>
+            <div class="stat"><span>Response type</span><b id="vType">—</b></div>
+            <div class="stat"><span>Damped freq. ω_d</span><b id="vWd">—</b></div>
+            <div class="stat wide"><span>Characteristic roots  m·s² + c·s + k = 0</span><b id="vRoots">—</b></div>
+            <div class="stat"><span>Frequency ratio r = ω/ωₙ</span><b id="vR">—</b></div>
+            <div class="stat"><span>Steady-state amplitude X</span><b id="vX">—</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Physical system &amp; displacement x(t)</h3>
+          <canvas id="vCanvas" data-aspect="0.46"></canvas>
+          <h3 class="mt">Frequency response — magnification factor M(r)</h3>
+          <canvas id="vFreq" data-aspect="0.36"></canvas>
+          <p class="hint">M = X/(F₀/k) = 1 / √((1 − r²)² + (2ζr)²). The dot shows the current operating point.</p>
+        </div>
+      </div>
+      <!-- Background Calculation Analyzer 02 -->
+      <div class="calc-box" id="vibCalcBox">
+        <div class="calc-head">
+          <div class="calc-title-wrap">
+            <span class="calc-tag">🧮 Background Math</span>
+            <h3 style="margin:0;">ODE, Characteristic Roots &amp; RK4 Step Analyzer</h3>
+          </div>
+          <span class="hint" style="margin:0;">Exact numbers computed by the 4th-order Runge–Kutta solver</span>
+        </div>
+        <div id="vibCalcBody" class="calc-steps"></div>
+      </div>
+
+      <!-- Crazy Activity 02: Seismic Tower Survivor -->
+      <div class="arcade-box" id="arcVibBox">
+        <div class="arcade-head">
+          <div class="arcade-title-wrap">
+            <span class="arcade-tag">🎮 Topic Game 02</span>
+            <h3 style="margin:0;">Seismic Tower Survivor — Dodge Resonance!</h3>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="primary" id="arcVibStartBtn">🌋 Trigger Quake (12s)</button>
+            <button type="button" class="secondary" id="arcVibResetBtn">↺ Repair Tower</button>
+          </div>
+        </div>
+        <div class="arcade-grid">
+          <div class="arcade-panel">
+            <div class="arcade-mini-grid">
+              <div class="arcade-chip-stat"><span>Integrity</span><b id="arcVibHp">100%</b></div>
+              <div class="arcade-chip-stat"><span>Time Left</span><b id="arcVibTime">12.0s</b></div>
+              <div class="arcade-chip-stat"><span>Quake ω vs ωₙ</span><b id="arcVibFreqStat">—</b></div>
+              <div class="arcade-chip-stat"><span>Sway |x| (Danger ≥ 0.65)</span><b id="arcVibSway">0.00</b></div>
+            </div>
+            <div class="ctrl"><div class="ctrl-head"><label for="arcVibK">Tune Isolator Stiffness k (shifts ωₙ)</label><span class="val" id="arcVibK-val"></span></div>
+              <input type="range" id="arcVibK" min="4" max="110" step="1" value="25" /></div>
+            <div class="ctrl"><div class="ctrl-head"><label for="arcVibC">Tune Shock Damper c (absorbs energy)</label><span class="val" id="arcVibC-val"></span></div>
+              <input type="range" id="arcVibC" min="0.2" max="24" step="0.2" value="2.0" /></div>
+            <div class="arcade-banner" id="arcVibStatus">Hit Trigger Quake! When seismic ω approaches your natural frequency ωₙ = √k, detune k fast or add damping c!</div>
+          </div>
+          <div class="arcade-panel">
+            <canvas id="arcVibCanvas" data-aspect="0.48"></canvas>
+            <p class="hint">Keep the swaying skyscraper inside the green safety corridor as the ground shakes!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <strong>Engineering insight</strong>
+        <ul>
+          <li><b>ζ &lt; 1</b> oscillates and decays inside the envelope e^(−ζωₙt); <b>ζ = 1</b> returns fastest without overshoot; <b>ζ &gt; 1</b> creeps back slowly.</li>
+          <li>Vehicle suspensions are typically underdamped (ζ roughly 0.2–0.4) for comfort; door closers and measuring instruments are designed near critical damping.</li>
+          <li>Forcing near ωₙ with low damping gives <b>resonance</b> — why rotating machines have "critical speeds" and tall buildings use tuned mass dampers.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 03 MONTE CARLO ================= -->
+    <section id="montecarlo" class="unit-section" data-title="Monte Carlo Estimation of π">
+      <h2>03 · Monte Carlo Estimation of π</h2>
+      <p class="subtitle">Throw random darts at a unit square. The fraction landing inside the quarter circle x² + y² ≤ 1 approaches
+        its area π/4, so <b>π ≈ 4 × (inside / total)</b>.</p>
+      <div class="concept-box">
+        <div class="concept-head">
+          <div class="concept-title-wrap"><span class="concept-tag">📘 Concept &amp; Definition</span><h3 style="margin:0;">Monte Carlo Stochastic Sampling</h3></div>
+        </div>
+        <div class="concept-grid">
+          <div class="concept-item">
+            <strong class="c-lbl">Formal Definition</strong>
+            A <b>Monte Carlo method</b> estimates deterministic quantities (like π, definite integrals, or failure probabilities) by drawing independent identically distributed random samples and invoking the Law of Large Numbers.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Governing Equation &amp; Symbols</strong>
+            <div class="concept-formula">π̂ = 4 · (N_in / N), &nbsp;&nbsp; σ(π̂) = 4√(p(1 − p) / N)</div>
+            <b>(x, y) ~ Uniform(0,1)²</b>; hit condition <b>x² + y² ≤ 1</b> has true probability <b>p = π/4</b>.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Concept Explanation</strong>
+            Because quarter-circle area is π/4 and unit square area is 1, four times the hit fraction converges to π. Crucially, the standard error decays as <b>1/√N</b> regardless of dimensionality, making Monte Carlo essential for complex engineering risk &amp; physics integrals.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Real-World Engineering Uses</strong>
+            Powers <b>structural failure &amp; reliability risk analysis</b>, <b>photorealistic ray-traced 3D computer graphics</b>, <b>nuclear reactor neutron transport</b>, <b>aerospace manufacturing tolerance stack-up</b>, and <b>financial Value-at-Risk simulations</b>.
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="ctrl"><div class="ctrl-head"><label for="mcRate">Darts per frame</label><span class="val" id="mcRate-val"></span></div>
+            <input type="range" id="mcRate" min="0" max="100" value="35" /></div>
+          <div class="btn-row">
+            <button class="primary" id="mcPlay">▶ Start</button>
+            <button class="secondary" id="mcBurst">+10 000</button>
+            <button class="secondary" id="mcReset">↺ Reset</button>
+          </div>
+          <div class="expr-row" style="margin-top:0.65rem;">
+            <input type="number" class="num-input" id="mcCustomN" min="1" max="200000" placeholder="Type custom darts N (e.g. 5000)" />
+            <button class="secondary" id="mcThrowCustom" type="button">Throw</button>
+          </div>
+          <div class="formula">π̂ = 4 · N_in / N &nbsp;&nbsp; σ(π̂) = 4√(p(1−p)/N) ≈ 1.64/√N
+            <small>p = π/4 is the probability that a dart lands inside the circle.</small></div>
+          <div class="stats">
+            <div class="stat"><span>Darts thrown N</span><b id="mcN">0</b></div>
+            <div class="stat"><span>Inside circle</span><b id="mcIn">0</b></div>
+            <div class="stat"><span>Estimate π̂</span><b id="mcEst">—</b></div>
+            <div class="stat"><span>Actual error |π̂ − π|</span><b id="mcErr">—</b></div>
+            <div class="stat"><span>Expected error σ</span><b id="mcSig">—</b></div>
+            <div class="stat"><span>Correct decimals</span><b id="mcDig">—</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:grid; grid-template-columns: 1fr 1.25fr; gap: 1rem; align-items:start;">
+            <div><h3>Dart board</h3><canvas id="mcBoard" data-aspect="1"></canvas></div>
+            <div><h3>Convergence of π̂ (log N)</h3><canvas id="mcConv" data-aspect="0.8"></canvas>
+              <p class="hint">Shaded band: 95% confidence π ± 1.96σ. It narrows as 1/√N.</p></div>
+          </div>
+        </div>
+      </div>
+      <!-- Background Calculation Analyzer 03 -->
+      <div class="calc-box" id="mcCalcBox">
+        <div class="calc-head">
+          <div class="calc-title-wrap">
+            <span class="calc-tag">🧮 Background Math</span>
+            <h3 style="margin:0;">Monte Carlo Sample &amp; Standard Error Analyzer</h3>
+          </div>
+          <span class="hint" style="margin:0;">Watch every dart test and why error shrinks as 1/√N</span>
+        </div>
+        <div id="mcCalcBody" class="calc-steps"></div>
+      </div>
+
+      <!-- Crazy Activity 03: Cyber Dart Blitz & Bias Experiment -->
+      <div class="arcade-box" id="arcMcBox">
+        <div class="arcade-head">
+          <div class="arcade-title-wrap">
+            <span class="arcade-tag">🎮 Topic Game 03</span>
+            <h3 style="margin:0;">π-Sniper Dart Blitz — Aiming vs Pure Randomness!</h3>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="primary" id="arcMcBurstBtn">⚡ Chaos Rain (+250 Random)</button>
+            <button type="button" class="secondary" id="arcMcClearBtn">↺ Clear Board</button>
+          </div>
+        </div>
+        <div class="arcade-grid">
+          <div class="arcade-panel">
+            <div class="arcade-mini-grid">
+              <div class="arcade-chip-stat"><span>Darts Thrown</span><b id="arcMcN">0</b></div>
+              <div class="arcade-chip-stat"><span>Live π̂</span><b id="arcMcPi">—</b></div>
+              <div class="arcade-chip-stat"><span>Error |π̂ − π|</span><b id="arcMcErr">—</b></div>
+              <div class="arcade-chip-stat"><span>Gold Rings Hit</span><b id="arcMcGold">0</b></div>
+            </div>
+            <div class="arcade-banner" id="arcMcStatus">Try clicking inside the board yourself first — human aiming biases π̂! Then trigger Chaos Rain (N ≥ 200) to lock π̂ inside 3.14 ± 0.03.</div>
+          </div>
+          <div class="arcade-panel">
+            <canvas id="arcMcCanvas" class="clickable" data-aspect="0.52"></canvas>
+            <p class="hint">Click anywhere on the neon board to throw manual darts (or hit moving Gold Targets for bonus XP!), vs unbiased Chaos Rain.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <strong>Engineering insight</strong>
+        <ul>
+          <li>Error falls as <b>1/√N</b>: one more correct decimal needs <b>100× more samples</b>. Slow — but the rate does not depend on the number of dimensions.</li>
+          <li>That makes Monte Carlo the standard tool for structural reliability (probability of failure), tolerance stack-up, project-risk and uncertainty analysis, and high-dimensional integrals.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 04 TAYLOR ================= -->
+    <section id="taylor" class="unit-section" data-title="Taylor Series Approximation">
+      <h2>04 · Taylor Series Approximation</h2>
+      <p class="subtitle">Approximate a function near x = a by a polynomial that matches its value and first n derivatives:
+        Pₙ(x) = Σ f⁽ᵏ⁾(a)(x − a)ᵏ / k!</p>
+      <div class="concept-box">
+        <div class="concept-head">
+          <div class="concept-title-wrap"><span class="concept-tag">📘 Concept &amp; Definition</span><h3 style="margin:0;">Taylor Polynomial &amp; Radius of Convergence</h3></div>
+        </div>
+        <div class="concept-grid">
+          <div class="concept-item">
+            <strong class="c-lbl">Formal Definition</strong>
+            The <b>Taylor Series</b> expands an infinitely differentiable function f(x) about centre a into an infinite power series whose k-th coefficient equals f⁽ᵏ⁾(a)/k!, matching the function's value and first n derivatives at x = a.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Governing Equation &amp; Symbols</strong>
+            <div class="concept-formula">Pₙ(x) = Σₖ₌₀ⁿ [ f⁽ᵏ⁾(a) / k! ] · (x − a)ᵏ</div>
+            <b>a</b> = expansion centre (Maclaurin when a = 0); <b>n</b> = degree; <b>R</b> = Radius of Convergence.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Concept Explanation</strong>
+            Control engineers use degree-1 Taylor approximations for <b>linearisation</b> (like sin θ ≈ θ). Functions like sin(x) and eˣ converge everywhere (R = ∞), whereas 1/(1+x²) diverges wildly outside |x − a| &lt; R due to complex poles at ±i!
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Real-World Engineering Uses</strong>
+            Used for <b>linearising nonlinear drone/rocket flight dynamics</b> around hover/cruise points, <b>fast embedded microprocessor trig/exp math</b>, <b>finite-difference error derivation</b>, and <b>Einstein-to-Newton low-speed mechanics approximations</b>.
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <label for="tyFn">Function f(x)</label>
+          <div class="expr-row">
+            <input type="text" class="expr-input" id="tyFn" value="" placeholder="Type f(x), e.g. sin(x), exp(x), 1/(1+x^2), atan(x)" />
+            <button class="secondary" id="tyApply" type="button">Apply</button>
+          </div>
+          <div id="tyExprErr" class="hint" style="color:var(--warn);min-height:1rem;"></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="tyN">Degree n</label><span class="val" id="tyN-val"></span></div>
+            <input type="range" id="tyN" min="0" max="25" value="3" /></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="tyA">Expansion centre a</label><span class="val" id="tyA-val"></span></div>
+            <input type="range" id="tyA" min="-3" max="3" step="0.25" value="0" /></div>
+          <div class="btn-row">
+            <button class="primary" id="tyPlay">▶ Animate degree</button>
+          </div>
+          <div class="formula" id="tyPoly"></div>
+          <div class="stats">
+            <div class="stat"><span>Probe x (move mouse on graph)</span><b id="tyX">—</b></div>
+            <div class="stat"><span>Radius of convergence R</span><b id="tyR">—</b></div>
+            <div class="stat"><span>f(x)</span><b id="tyF">—</b></div>
+            <div class="stat"><span>Pₙ(x)</span><b id="tyP">—</b></div>
+            <div class="stat wide"><span>Absolute error |f(x) − Pₙ(x)|</span><b id="tyE">—</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>f(x) <span style="color:#38bdf8">━</span> vs Pₙ(x) <span style="color:#a855f7">━</span></h3>
+          <canvas id="tyCanvas" class="clickable" data-aspect="0.56"></canvas>
+          <h3 class="mt">Error |f − Pₙ| on a log scale</h3>
+          <canvas id="tyErr" data-aspect="0.3"></canvas>
+        </div>
+      </div>
+      <!-- Background Calculation Analyzer 04 -->
+      <div class="calc-box" id="tyCalcBox">
+        <div class="calc-head">
+          <div class="calc-title-wrap">
+            <span class="calc-tag">🧮 Background Math</span>
+            <h3 style="margin:0;">Taylor Jet Derivative &amp; Term-by-Term Analyzer</h3>
+          </div>
+          <span class="hint" style="margin:0;">Move your mouse over the plot above to inspect x and term-by-term sum</span>
+        </div>
+        <div id="tyCalcBody" class="calc-steps"></div>
+        <div id="tyCalcTableWrap" class="calc-table-wrap"></div>
+      </div>
+
+      <!-- Crazy Activity 04: Polynomial Coaster Jump -->
+      <div class="arcade-box" id="arcTayBox">
+        <div class="arcade-head">
+          <div class="arcade-title-wrap">
+            <span class="arcade-tag">🎮 Topic Game 04</span>
+            <h3 style="margin:0;">Polynomial Coaster Jump — Build the Taylor Bridge!</h3>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="primary" id="arcTayLaunchBtn">🚀 Launch Rocket Cart</button>
+            <button type="button" class="secondary" id="arcTayNextBtn">🏁 Switch Track</button>
+          </div>
+        </div>
+        <div class="arcade-grid">
+          <div class="arcade-panel">
+            <div class="arcade-mini-grid">
+              <div class="arcade-chip-stat"><span>Track Function</span><b id="arcTayFnLabel">sin(x)</b></div>
+              <div class="arcade-chip-stat"><span>Max Gap on Track</span><b id="arcTayMaxErr">—</b></div>
+            </div>
+            <div class="ctrl"><div class="ctrl-head"><label for="arcTayDeg">Bridge Degree n</label><span class="val" id="arcTayDeg-val"></span></div>
+              <input type="range" id="arcTayDeg" min="0" max="12" step="1" value="1" /></div>
+            <div class="ctrl"><div class="ctrl-head"><label for="arcTayCenter">Expansion Centre a</label><span class="val" id="arcTayCenter-val"></span></div>
+              <input type="range" id="arcTayCenter" min="-1.5" max="1.5" step="0.25" value="0" /></div>
+            <div class="arcade-banner" id="arcTayStatus">Tune degree n &amp; centre a so your purple Taylor Bridge hugs the cyan track within ±0.35 across x ∈ [-2, 2], then Launch!</div>
+          </div>
+          <div class="arcade-panel">
+            <canvas id="arcTayCanvas" data-aspect="0.48"></canvas>
+            <p class="hint">Red bridge segments indicate dangerous error gaps where the rocket cart will fly off! Watch what happens to 1/(1+x²) outside R = 1!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <strong>Engineering insight</strong>
+        <ul>
+          <li><b>sin θ ≈ θ</b> (first-order Taylor) is the small-angle approximation behind the simple pendulum and many beam/stability derivations.</li>
+          <li><b>Linearisation</b> — keeping the first-order term around an operating point — is how nonlinear systems are analysed in control engineering.</li>
+          <li>Series for ln(1+x) and 1/(1−x) only converge within R of the centre: outside it, adding more terms makes things <b>worse</b>. Try it!</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 05 NEWTON ================= -->
+    <section id="newton" class="unit-section" data-title="Newton–Raphson vs Bisection">
+      <h2>05 · Root Finding: Newton–Raphson vs Bisection</h2>
+      <p class="subtitle">Newton–Raphson follows the tangent line to the axis: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ).
+        Bisection repeatedly halves a bracketing interval. Click on the graph to choose the starting guess x₀.</p>
+      <div class="concept-box">
+        <div class="concept-head">
+          <div class="concept-title-wrap"><span class="concept-tag">📘 Concept &amp; Definition</span><h3 style="margin:0;">Newton–Raphson &amp; Bracketed Root Finding</h3></div>
+        </div>
+        <div class="concept-grid">
+          <div class="concept-item">
+            <strong class="c-lbl">Formal Definition</strong>
+            <b>Newton–Raphson</b> is an open numerical root-finding algorithm solving f(x) = 0 by iteratively replacing f(x) with its linear tangent approximation at the current iterate xₙ and jumping to its x-intercept.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Governing Equation &amp; Symbols</strong>
+            <div class="concept-formula">xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)</div>
+            <b>x₀</b> = initial guess; <b>f′(xₙ)</b> = slope at xₙ; Bisection halves interval <b>[a, b]</b> whenever f(a)·f(b) &lt; 0.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Concept Explanation</strong>
+            Near a simple root, Newton exhibits <b>quadratic convergence</b> (|eₙ₊₁| ∝ |eₙ|², doubling accurate digits per iteration), far faster than Bisection's linear 1 bit/step. However, Newton fails if f′(xₙ) ≈ 0 or x₀ enters a divergence trap.
+          </div>
+          <div class="concept-item">
+            <strong class="c-lbl">Real-World Engineering Uses</strong>
+            Drives <b>AC power-grid load-flow solvers</b>, <b>nonlinear SPICE circuit simulation</b>, <b>inverse kinematics in robotic arms</b>, <b>computational fluid dynamics &amp; FEA solvers</b>, and <b>fast hardware division/square-root units</b>.
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <label for="nrFn">Equation f(x) = 0</label>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="text" id="nrFn" value="" placeholder="Type equation e.g. x^3 - 2*x - 5 or cos(x) - x" style="flex:1;padding:0.55rem;border-radius:6px;border:1px solid var(--border);background:#ffffff;color:var(--text);font-size:0.92rem;" />
+            <button class="secondary" id="nrApply" type="button">Apply</button>
+          </div>
+          <div id="nrExprErr" class="hint" style="color:var(--warn);min-height:1rem;"></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="nrX0">Initial guess x₀</label><span class="val" id="nrX0-val"></span></div>
+            <input type="range" id="nrX0" min="-3" max="4" step="0.01" value="3.5" /></div>
+          <div class="btn-row">
+            <button class="primary" id="nrStep">Step ▸</button>
+            <button class="secondary" id="nrRun">▶ Auto</button>
+            <button class="secondary" id="nrReset">↺ Reset</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><span>Status</span><b id="nrStatus">—</b></div>
+            <div class="stat"><span>Root found</span><b id="nrRoot">—</b></div>
+            <div class="stat"><span>Newton steps to 10⁻¹⁰</span><b id="nrNit">—</b></div>
+            <div class="stat"><span>Bisection steps to 10⁻¹⁰</span><b id="nrBit">—</b></div>
+          </div>
+          <div class="table-wrap">
+            <table class="iter">
+              <thead><tr><th>n</th><th>xₙ</th><th>f(xₙ)</th><th>correct digits</th></tr></thead>
+              <tbody id="nrTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tangent-line iterations</h3>
+          <canvas id="nrCanvas" class="clickable" data-aspect="0.56"></canvas>
+          <h3 class="mt">Error vs iteration — <span style="color:#a855f7">Newton</span> vs <span style="color:#fbbf24">Bisection</span></h3>
+          <canvas id="nrErr" data-aspect="0.34"></canvas>
+        </div>
+      </div>
+      <!-- Background Calculation Analyzer 05 -->
+      <div class="calc-box" id="nrCalcBox">
+        <div class="calc-head">
+          <div class="calc-title-wrap">
+            <span class="calc-tag">🧮 Background Math</span>
+            <h3 style="margin:0;">Newton Tangent Step &amp; Bisection Bracket Analyzer</h3>
+          </div>
+          <span class="hint" style="margin:0;">Compare f(xₙ), f′(xₙ), and Δx = −f(xₙ)/f′(xₙ) at each step</span>
+        </div>
+        <div id="nrCalcBody" class="calc-steps"></div>
+        <div id="nrCalcTableWrap" class="calc-table-wrap"></div>
+      </div>
+
+      <!-- Crazy Activity 05: Tangent Sniper Speedrun -->
+      <div class="arcade-box" id="arcNewBox">
+        <div class="arcade-head">
+          <div class="arcade-title-wrap">
+            <span class="arcade-tag">🎮 Topic Game 05</span>
+            <h3 style="margin:0;">Tangent Sniper Speedrun — Hit the Root in ≤ 4 Bounces!</h3>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="primary" id="arcNewNextBtn">🎯 Next Target Curve</button>
+            <button type="button" class="secondary" id="arcNewResetBtn">↺ Clear Shots</button>
+          </div>
+        </div>
+        <div class="arcade-grid">
+          <div class="arcade-panel">
+            <div class="arcade-mini-grid">
+              <div class="arcade-chip-stat"><span>Curve f(x)</span><b id="arcNewCurveLabel">x³ − 2x − 5</b></div>
+              <div class="arcade-chip-stat"><span>Steps Taken</span><b id="arcNewSteps">0</b></div>
+              <div class="arcade-chip-stat"><span>Last x₀</span><b id="arcNewX0">—</b></div>
+              <div class="arcade-chip-stat"><span>Outcome</span><b id="arcNewRank">Aim &amp; Click!</b></div>
+            </div>
+            <div class="arcade-banner" id="arcNewStatus">Click anywhere on the curve canvas to fire Newton's tangent laser from x₀! Beat 4 steps — and watch out for the atan(x) Divergence Cliff!</div>
+          </div>
+          <div class="arcade-panel">
+            <canvas id="arcNewCanvas" class="clickable" data-aspect="0.48"></canvas>
+            <p class="hint">Click along the horizontal axis on the graph to pick x₀ and watch the tangent laser bounce step-by-step!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <strong>Engineering insight</strong>
+        <ul>
+          <li>Near a simple root Newton converges <b>quadratically</b> — the number of correct digits roughly doubles every step. Bisection gains one binary digit (≈0.3 decimals) per step but never fails.</li>
+          <li>Newton's method powers load-flow studies in power systems, nonlinear finite-element solvers and circuit simulators (SPICE).</li>
+          <li>It can fail: if f′(xₙ) ≈ 0 or x₀ is poor. Try tan⁻¹ x with x₀ &gt; 1.39 — the iterates fly away.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 06 QUIZ ================= -->
+    <section id="quiz" class="unit-section" data-title="Expo Concept Challenge">
+      <h2>🏆 Expo Concept Challenge</h2>
+      <p class="subtitle">Ten questions drawn from the simulations. Explore a module, then test yourself and post to the leaderboard.</p>
+
+      <div id="studentAuthBanner" class="card" style="margin-bottom:1rem;">
+        <strong style="font-size:0.92rem;">Referred Gmail Access (Challenge &amp; Leaderboard)</strong>
+        <div id="studentAuthForm" style="display:flex;gap:0.5rem;margin-top:0.55rem;flex-wrap:wrap;">
+          <input type="email" id="studentQuizEmailInput" placeholder="Enter your referred Gmail (e.g., student1@gmail.com)" style="flex:1;min-width:220px;padding:0.55rem;border-radius:6px;border:1px solid var(--border);background:#ffffff;color:var(--text);" />
+          <button class="secondary" id="studentQuizVerifyBtn" type="button">Verify Gmail</button>
+        </div>
+        <div id="studentAuthInfo" style="display:none;margin-top:0.5rem;align-items:center;justify-content:space-between;gap:0.75rem;">
+          <span id="studentSignedInText" style="color:var(--success);font-size:0.88rem;"></span>
+          <button class="secondary" id="studentQuizSignOutBtn" type="button">Sign Out</button>
+        </div>
+        <div id="studentAuthMsg" class="hint" style="margin-top:0.45rem;">
+          Simulations 01–05 are open to everyone. Verify a referred Gmail to submit scores to the Live Expo Leaderboard.
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div id="quizBody">Loading challenge questions...</div>
+          <label for="quizPlayerName">Your Name / Team Name</label>
+          <input type="text" id="quizPlayerName" placeholder="e.g., Team Fourier" style="width:100%;padding:0.55rem;border-radius:6px;border:1px solid var(--border);background:#ffffff;color:var(--text);" />
+          <div class="btn-row" style="max-width:420px">
+            <button class="primary" id="quizSubmit">Submit &amp; Save to Leaderboard</button>
+            <button class="secondary" id="quizReset">↺ Try again</button>
+          </div>
+          <div class="score-box" id="quizScore"></div>
+        </div>
+        <div class="card">
+          <h3>Live Expo Leaderboard</h3>
+          <div id="quizLeaderboard" style="margin-top:0.65rem;padding:0.9rem;background:var(--surface);border-radius:8px;border-left:3px solid var(--accent);font-size:0.9rem;line-height:1.7;">Loading scores...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/fourier.js"></script>
+  <script src="js/vibration.js"></script>
+  <script src="js/montecarlo.js"></script>
+  <script src="js/taylor.js"></script>
+  <script src="js/newton.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/arcade.js"></script>
+  <script src="js/backdrop.js"></script>
+</body>
+</html>

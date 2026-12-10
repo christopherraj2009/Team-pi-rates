@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>π-Rates Math Lab — Admin Portal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>π</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-badge {
+      padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4);
+      white-space: nowrap;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-top: 0.25rem; }
+    input[type="text"], input[type="email"], input[type="password"], textarea {
+      width: 100%; padding: 0.55rem; border-radius: 6px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--text); font-size: 0.92rem;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+    button.danger {
+      padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(248, 113, 113, 0.12); color: var(--danger); cursor: pointer; font-size: 0.8rem;
+    }
+    button.danger:hover { background: rgba(248, 113, 113, 0.25); }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.92rem;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .inline-form { display: flex; gap: 0.5rem; margin-bottom: 0.85rem; }
+    .inline-form input { flex: 1; }
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.55rem 0.75rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 0.45rem; font-size: 0.9rem;
+    }
+    table.adm { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.adm th, table.adm td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); }
+    table.adm th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .section-panel { display: none; }
+    .section-panel.active { display: block; animation: fade 0.22s ease; }
+    .sol-option {
+      padding: 0.45rem 0.7rem; border-radius: 6px; margin-top: 0.35rem;
+      background: var(--surface); border: 1px solid var(--border); font-size: 0.88rem;
+      display: flex; justify-content: space-between; align-items: center; color: var(--text);
+    }
+    .sol-option.correct {
+      border-color: rgba(5, 150, 105, 0.45); background: #ecfdf5; color: #065f46; font-weight: 600;
+    }
+    .sol-explanation {
+      margin-top: 0.65rem; padding: 0.75rem; border-radius: 8px;
+      background: rgba(2, 132, 199, 0.08); border-left: 3px solid var(--accent);
+      font-size: 0.88rem; line-height: 1.5; color: #1e293b;
+    }
+    @media print {
+      header.topbar, aside.drawer, .drawer-backdrop, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .sol-option, .sol-explanation { background: #fff !important; color: #000 !important; border-color: #ccc !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger-btn" id="adminMenuBtn" onclick="toggleDrawer()" aria-label="Open Admin Menu" title="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <span class="admin-badge">ADMIN PORTAL</span>
+      <span class="topbar-title">π-Rates Admin</span>
+      <span class="topbar-tab" id="currentAdminTabLabel">Overview &amp; Controls</span>
+    </div>
+    <div class="topbar-right">
+      <span class="status-pill" id="apiStatus">● Connecting...</span>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="navDrawer">
+    <div class="drawer-head">
+      <div>
+        <h1 style="color:#c084fc;">π-Rates Admin</h1>
+        <p>Gmail Access, Controls, Questions &amp; Solutions</p>
+      </div>
+      <button class="close-drawer-btn" onclick="closeDrawer()" aria-label="Close Menu">✕</button>
+    </div>
+
+    <div class="nav-section-label">Admin Controls</div>
+    <button class="nav-btn active" id="nav-overview" onclick="showAdminTab('overview', this)">Overview &amp; Controls</button>
+    <button class="nav-btn" id="nav-emails" onclick="showAdminTab('emails', this)">Referred Gmail Access</button>
+    <button class="nav-btn" id="nav-leaderboard" onclick="showAdminTab('leaderboard', this)">Leaderboard Moderation</button>
+    <button class="nav-btn" id="nav-questions" onclick="showAdminTab('questions', this)">✏️ Question Bank Editor</button>
+    <button class="nav-btn" id="nav-solutions" onclick="showAdminTab('solutions', this)">📖 Solution Page</button>
+
+    <div class="sidebar-footer" style="display:flex;flex-direction:column;gap:0.5rem;">
+      <button class="secondary" id="adminLogoutBtn" style="display:none;width:100%;" onclick="adminLogout()">Sign Out of Admin</button>
+      <a href="/" style="display:block;text-align:center;text-decoration:none;padding:0.55rem 0.75rem;border-radius:8px;font-size:0.84rem;font-weight:600;color:var(--accent);background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);">← Home Login Page</a>
+      <a href="/student.html" style="display:block;text-align:center;text-decoration:none;padding:0.55rem 0.75rem;border-radius:8px;font-size:0.84rem;font-weight:600;color:var(--accent);background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);">Open Student Portal →</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="container">
+      <div id="adminWorkspace" style="display:none;">
+        <!-- OVERVIEW & CONTROLS -->
+        <section id="tab-overview" class="section-panel active">
+          <h2>π-Rates Admin Control Center</h2>
+          <p class="subtitle" id="adminWelcome">Signed in as admin.</p>
+
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Leaderboard Entries</div><div class="stat-value" id="statSubmissions">0</div></div>
+            <div class="stat-card"><div class="stat-label">Average Score</div><div class="stat-value" id="statAvg">0</div></div>
+            <div class="stat-card"><div class="stat-label">Top Score</div><div class="stat-value" id="statTop">0</div></div>
+            <div class="stat-card"><div class="stat-label">Referred Gmails</div><div class="stat-value" id="statReferred">0</div></div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Access Policy</h3>
+              <div class="toggle-row">
+                <span>Require Referred Gmail for Challenge &amp; Leaderboard</span>
+                <input type="checkbox" id="toggleReferred" onchange="saveConfig()" />
+              </div>
+              <p class="hint">
+                When enabled, visitors can run all 5 engineering simulations freely and must verify a referred Gmail to submit Expo Concept Challenge scores.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3>Visible Student Portal Modules</h3>
+              <div class="toggle-row"><span>00 · Home Overview</span><input type="checkbox" id="mod-home" onchange="saveConfig()" /></div>
+              <div class="toggle-row"><span>01 · Fourier Series &amp; Epicycles</span><input type="checkbox" id="mod-fourier" onchange="saveConfig()" /></div>
+              <div class="toggle-row"><span>02 · Spring–Mass–Damper (ODE)</span><input type="checkbox" id="mod-vibration" onchange="saveConfig()" /></div>
+              <div class="toggle-row"><span>03 · Monte Carlo Estimation of π</span><input type="checkbox" id="mod-montecarlo" onchange="saveConfig()" /></div>
+              <div class="toggle-row"><span>04 · Taylor Series Approximation</span><input type="checkbox" id="mod-taylor" onchange="saveConfig()" /></div>
+              <div class="toggle-row"><span>05 · Newton–Raphson vs Bisection</span><input type="checkbox" id="mod-newton" onchange="saveConfig()" /></div>
+              <div class="toggle-row"><span>06 · Expo Concept Challenge</span><input type="checkbox" id="mod-quiz" onchange="saveConfig()" /></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REFERRED GMAIL ACCESS -->
+        <section id="tab-emails" class="section-panel">
+          <h2>Referred Gmail Access Management</h2>
+          <p class="subtitle">Manage authorized student and admin Gmail addresses.</p>
+          <div class="two-col">
+            <div class="card">
+              <h3>Referred Student Gmails</h3>
+              <div class="inline-form">
+                <input type="email" id="newStudentEmail" placeholder="student@gmail.com" />
+                <button class="secondary" onclick="addEmail('student')">Add</button>
+              </div>
+              <div id="studentEmailList"></div>
+            </div>
+            <div class="card">
+              <h3>Authorized Admin Gmails</h3>
+              <div class="inline-form">
+                <input type="email" id="newAdminEmail" placeholder="admin@gmail.com" />
+                <button class="secondary" onclick="addEmail('admin')">Add</button>
+              </div>
+              <div id="adminEmailList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEADERBOARD MODERATION -->
+        <section id="tab-leaderboard" class="section-panel">
+          <h2>Leaderboard Moderation</h2>
+          <p class="subtitle">Inspect submitted team scores and remove or reset entries.</p>
+          <div class="card">
+            <div style="display:flex;gap:0.6rem;margin-bottom:1rem;flex-wrap:wrap;">
+              <button class="secondary" onclick="refreshDashboard()">Refresh</button>
+              <button class="secondary" onclick="resetLeaderboard('default')">Reset to Sample Teams</button>
+              <button class="danger" onclick="resetLeaderboard('clear')">Clear All Entries</button>
+            </div>
+            <table class="adm">
+              <thead>
+                <tr><th>#</th><th>Team / Student</th><th>Verified Gmail</th><th>Score</th><th>Submitted</th><th>Action</th></tr>
+              </thead>
+              <tbody id="adminLeaderboardBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- QUESTION BANK EDITOR -->
+        <section id="tab-questions" class="section-panel">
+          <h2>✏️ Expo Concept Challenge — Question Editor</h2>
+          <p class="subtitle">Add, edit, or delete questions, options, correct answers, and explanations.</p>
+          <div class="card" style="margin-bottom:1.25rem;">
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+              <button class="secondary" onclick="showAdminTab('solutions', document.getElementById('nav-solutions'))">📖 View Solution Page →</button>
+              <button class="danger" onclick="resetQuestionBank()">Reset All Questions to Default</button>
+            </div>
+            <div id="questionEditorFeedback" class="hint" style="color:var(--success);"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:1.25rem;border-color:rgba(56,189,248,0.35);">
+            <h3>+ Add New Challenge Question (Text or Pictorial)</h3>
+            <label>Question Prompt</label>
+            <input type="text" id="newQPrompt" placeholder="Enter question text (e.g., Identify the Fourier spectrum shown below)..." />
+
+            <div style="margin-top:0.65rem;padding:0.75rem;border:1px dashed var(--border);border-radius:10px;background:rgba(15,23,42,0.45);">
+              <label style="margin-top:0;">Pictorial Question Diagram / Image (optional — URL, upload, or preset)</label>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-top:0.35rem;">
+                <input type="text" id="newQImageUrl" placeholder="Paste https://... or data:image/... URL" style="flex:1;min-width:220px;" oninput="previewImgInput('newQImageUrl', 'newQImagePreview')" />
+                <label class="secondary" style="margin:0;padding:0.45rem 0.75rem;border-radius:8px;cursor:pointer;font-size:0.82rem;border:1px solid var(--border);background:rgba(30,41,59,0.9);color:var(--text);">
+                  📁 Upload Image
+                  <input type="file" accept="image/*" style="display:none;" onchange="readImageFileToInput(this, 'newQImageUrl', 'newQImagePreview')" />
+                </label>
+                <button type="button" class="secondary" style="font-size:0.78rem;padding:0.4rem 0.65rem;" onclick="applyPresetDiagram('sine', 'newQImageUrl', 'newQImagePreview', 'newQImageCaption')">Preset: Sine Wave</button>
+                <button type="button" class="secondary" style="font-size:0.78rem;padding:0.4rem 0.65rem;" onclick="applyPresetDiagram('circle', 'newQImageUrl', 'newQImagePreview', 'newQImageCaption')">Preset: Unit Circle</button>
+                <button type="button" class="secondary" style="font-size:0.78rem;padding:0.4rem 0.65rem;" onclick="clearImgField('newQImageUrl', 'newQImagePreview', 'newQImageCaption')">Clear</button>
+              </div>
+              <input type="text" id="newQImageCaption" placeholder="Optional diagram caption (e.g., Figure 1: Odd harmonic spectrum)" style="margin-top:0.45rem;" />
+              <div id="newQImagePreview" style="margin-top:0.5rem;"></div>
+            </div>
+
+            <div class="two-col" style="margin-top:0.55rem;">
+              <div>
+                <label>Option 1 (Text &/or Image)</label>
+                <input type="text" id="newQOpt0" placeholder="Option A text" />
+                <div style="display:flex;gap:0.4rem;margin-top:0.3rem;align-items:center;">
+                  <input type="text" id="newQOptImg0" placeholder="Option 1 image URL (optional)" style="flex:1;font-size:0.8rem;" />
+                  <label class="secondary" style="margin:0;padding:0.32rem 0.55rem;border-radius:6px;cursor:pointer;font-size:0.75rem;border:1px solid var(--border);">📁<input type="file" accept="image/*" style="display:none;" onchange="readImageFileToInput(this, 'newQOptImg0')" /></label>
+                </div>
+              </div>
+              <div>
+                <label>Option 2 (Text &/or Image)</label>
+                <input type="text" id="newQOpt1" placeholder="Option B text" />
+                <div style="display:flex;gap:0.4rem;margin-top:0.3rem;align-items:center;">
+                  <input type="text" id="newQOptImg1" placeholder="Option 2 image URL (optional)" style="flex:1;font-size:0.8rem;" />
+                  <label class="secondary" style="margin:0;padding:0.32rem 0.55rem;border-radius:6px;cursor:pointer;font-size:0.75rem;border:1px solid var(--border);">📁<input type="file" accept="image/*" style="display:none;" onchange="readImageFileToInput(this, 'newQOptImg1')" /></label>
+                </div>
+              </div>
+              <div>
+                <label>Option 3 (optional)</label>
+                <input type="text" id="newQOpt2" placeholder="Option C text" />
+                <div style="display:flex;gap:0.4rem;margin-top:0.3rem;align-items:center;">
+                  <input type="text" id="newQOptImg2" placeholder="Option 3 image URL (optional)" style="flex:1;font-size:0.8rem;" />
+                  <label class="secondary" style="margin:0;padding:0.32rem 0.55rem;border-radius:6px;cursor:pointer;font-size:0.75rem;border:1px solid var(--border);">📁<input type="file" accept="image/*" style="display:none;" onchange="readImageFileToInput(this, 'newQOptImg2')" /></label>
+                </div>
+              </div>
+              <div>
+                <label>Option 4 (optional)</label>
+                <input type="text" id="newQOpt3" placeholder="Option D text" />
+                <div style="display:flex;gap:0.4rem;margin-top:0.3rem;align-items:center;">
+                  <input type="text" id="newQOptImg3" placeholder="Option 4 image URL (optional)" style="flex:1;font-size:0.8rem;" />
+                  <label class="secondary" style="margin:0;padding:0.32rem 0.55rem;border-radius:6px;cursor:pointer;font-size:0.75rem;border:1px solid var(--border);">📁<input type="file" accept="image/*" style="display:none;" onchange="readImageFileToInput(this, 'newQOptImg3')" /></label>
+                </div>
+              </div>
+            </div>
+            <label>Correct Option</label>
+            <select id="newQCorrect">
+              <option value="0">Option 1</option><option value="1">Option 2</option><option value="2">Option 3</option><option value="3">Option 4</option>
+            </select>
+            <label>Solution / Explanation</label>
+            <textarea id="newQExplanation" placeholder="Step-by-step explanation..."></textarea>
+            <button class="primary" style="margin-top:0.85rem;width:100%;" onclick="addQuestion()">+ Add Question</button>
+          </div>
+
+          <div id="questionEditorList"></div>
+        </section>
+
+        <!-- SOLUTION PAGE -->
+        <section id="tab-solutions" class="section-panel">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+            <div>
+              <h2>📖 Expo Challenge Solution Page</h2>
+              <p class="subtitle" style="margin-bottom:0;">Complete answer key and explanations for all challenge questions.</p>
+            </div>
+            <div class="no-print" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="secondary" onclick="loadQuestions()">Refresh</button>
+              <button class="secondary" onclick="showAdminTab('questions', document.getElementById('nav-questions'))">✏️ Edit Questions</button>
+              <button class="secondary" onclick="window.print()">🖨 Print Solution Page</button>
+            </div>
+          </div>
+          <div id="solutionPageContent"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = "http://127.0.0.1:8001";
+    let adminToken = sessionStorage.getItem("admin_token") || "";
+    let adminQuestions = [];
+
+    function toggleDrawer() {
+      const open = document.getElementById("navDrawer").classList.toggle("open");
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+    function closeDrawer() {
+      document.getElementById("navDrawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function showAdminTab(name, btn) {
+      document.querySelectorAll(".section-panel").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+      const tab = document.getElementById(`tab-${name}`);
+      if (tab) tab.classList.add("active");
+      if (btn) {
+        btn.classList.add("active");
+        document.getElementById("currentAdminTabLabel").textContent = btn.textContent.trim();
+      }
+      closeDrawer();
+      if (name === "questions" || name === "solutions") loadQuestions();
+    }
+
+    async function checkBackend() {
+      const pill = document.getElementById("apiStatus");
+      try {
+        const res = await fetch(`${API}/api/portal/config`);
+        if (res.ok) {
+          pill.textContent = "● Connected";
+          pill.style.color = "var(--success)";
+        }
+      } catch {
+        pill.textContent = "● Offline";
+        pill.style.color = "var(--danger)";
+      }
+    }
+
+    async function adminLogout() {
+      if (adminToken) {
+        await fetch(`${API}/api/admin/logout`, { method: "POST", headers: { "X-Admin-Token": adminToken } }).catch(() => {});
+      }
+      adminToken = "";
+      sessionStorage.removeItem("admin_token");
+      window.location.href = "/?portal=admin";
+    }
+
+    async function refreshDashboard() {
+      if (!adminToken) { window.location.href = "/?portal=admin"; return; }
+      const res = await fetch(`${API}/api/admin/dashboard`, { headers: { "X-Admin-Token": adminToken } });
+      if (res.status === 401) { adminLogout(); return; }
+      const data = await res.json();
+
+      document.getElementById("adminWorkspace").style.display = "block";
+      document.getElementById("adminLogoutBtn").style.display = "block";
+      document.getElementById("adminWelcome").textContent = `Signed in as ${data.admin_email}`;
+
+      document.getElementById("statSubmissions").textContent = data.stats.total_submissions;
+      document.getElementById("statAvg").textContent = data.stats.average_score;
+      document.getElementById("statTop").textContent = data.stats.top_score;
+      document.getElementById("statReferred").textContent = data.stats.referred_students_count;
+
+      document.getElementById("toggleReferred").checked = !!data.config.require_referred_gmail;
+      ["home", "fourier", "vibration", "montecarlo", "taylor", "newton", "quiz"].forEach(k => {
+        const el = document.getElementById(`mod-${k}`);
+        if (el) el.checked = data.config.enabled_modules[k] !== false;
+      });
+
+      renderEmailList("studentEmailList", data.referred_student_emails, "student");
+      renderEmailList("adminEmailList", data.admin_emails, "admin");
+      renderLeaderboardTable(data.leaderboard);
+      await loadQuestions();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderEmailList(containerId, emails, role) {
+      document.getElementById(containerId).innerHTML = emails.map(email => `
+        <div class="list-item">
+          <span>${escapeHtml(email)}</span>
+          <button class="danger" onclick="removeEmail('${escapeHtml(email)}', '${role}')">Remove</button>
+        </div>
+      `).join("") || '<p class="hint">No emails configured.</p>';
+    }
+
+    function renderLeaderboardTable(rows) {
+      document.getElementById("adminLeaderboardBody").innerHTML = rows.map((item, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td>${escapeHtml(item.email || "guest")}</td>
+          <td>${item.score} / ${item.total}</td>
+          <td>${escapeHtml(item.submitted_at || "-")}</td>
+          <td><button class="danger" onclick="deleteScore(${item.id})">Delete</button></td>
+        </tr>
+      `).join("") || '<tr><td colspan="6" style="color:var(--muted);">No leaderboard submissions.</td></tr>';
+    }
+
+    async function saveConfig() {
+      const enabled_modules = {};
+      ["home", "fourier", "vibration", "montecarlo", "taylor", "newton", "quiz"].forEach(k => {
+        enabled_modules[k] = document.getElementById(`mod-${k}`).checked;
+      });
+      await fetch(`${API}/api/admin/config`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "X-Admin-Token": adminToken },
+        body: JSON.stringify({
+          require_referred_gmail: document.getElementById("toggleReferred").checked,
+          enabled_modules
+        })
+      });
+      await refreshDashboard();
+    }
+
+    async function addEmail(role) {
+      const inputId = role === "admin" ? "newAdminEmail" : "newStudentEmail";
+      const email = document.getElementById(inputId).value.trim();
+      if (!email) return;
+      const res = await fetch(`${API}/api/admin/referred-emails`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Token": adminToken },
+        body: JSON.stringify({ email, role })
+      });
+      if (res.ok) { document.getElementById(inputId).value = ""; await refreshDashboard(); }
+      else { const err = await res.json(); alert(err.detail || "Could not add email."); }
+    }
+
+    async function removeEmail(email, role) {
+      const res = await fetch(`${API}/api/admin/referred-emails?email=${encodeURIComponent(email)}&role=${role}`, {
+        method: "DELETE", headers: { "X-Admin-Token": adminToken }
+      });
+      if (res.ok) await refreshDashboard();
+      else { const err = await res.json(); alert(err.detail || "Could not remove email."); }
+    }
+
+    async function deleteScore(entryId) {
+      await fetch(`${API}/api/admin/leaderboard/${entryId}`, { method: "DELETE", headers: { "X-Admin-Token": adminToken } });
+      await refreshDashboard();
+    }
+
+    async function resetLeaderboard(mode) {
+      await fetch(`${API}/api/admin/leaderboard/reset`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Token": adminToken },
+        body: JSON.stringify({ mode })
+      });
+      await refreshDashboard();
+    }
+
+    async function loadQuestions() {
+      if (!adminToken) return;
+      const res = await fetch(`${API}/api/admin/questions`, { headers: { "X-Admin-Token": adminToken } });
+      if (!res.ok) return;
+      const data = await res.json();
+      adminQuestions = (data.bank && data.bank.questions) || [];
+      renderQuestionEditor();
+      renderSolutionPage();
+    }
+
+    function safeAdminImg(url) {
+      const u = String(url || "").trim();
+      if (!u) return "";
+      if (/^https?:\/\//i.test(u) || /^data:image\/(png|jpe?g|gif|webp|svg\+xml);/i.test(u)) return u;
+      return "";
+    }
+
+    function previewImgInput(inputId, previewId) {
+      const el = document.getElementById(inputId);
+      const box = document.getElementById(previewId);
+      if (!el || !box) return;
+      const safe = safeAdminImg(el.value);
+      box.innerHTML = safe
+        ? `<img src="${escapeHtml(safe)}" alt="Preview" style="max-width:100%;max-height:170px;border-radius:8px;border:1px solid var(--border);background:#0b1120;" />`
+        : "";
+    }
+
+    function readImageFileToInput(fileInput, targetInputId, previewId) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const target = document.getElementById(targetInputId);
+        if (target) target.value = String(reader.result || "");
+        if (previewId) previewImgInput(targetInputId, previewId);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImgField(inputId, previewId, captionId) {
+      const el = document.getElementById(inputId);
+      if (el) el.value = "";
+      if (captionId) {
+        const cap = document.getElementById(captionId);
+        if (cap) cap.value = "";
+      }
+      if (previewId) previewImgInput(inputId, previewId);
+    }
+
+    function applyPresetDiagram(kind, inputId, previewId, captionId) {
+      const presets = {
+        sine: {
+          caption: "Harmonic waveform y = sin(x) + 0.33 sin(3x)",
+          svg: "<svg xmlns='http://www.w3.org/2000/svg' width='420' height='150' viewBox='0 0 420 150'><rect width='420' height='150' fill='#0f172a' rx='8'/><line x1='24' y1='75' x2='396' y2='75' stroke='#334155' stroke-width='1.5'/><path d='M24,75 C55,20 85,20 116,75 C147,130 177,130 208,75 C239,20 269,20 300,75 C331,130 361,130 396,75' fill='none' stroke='#38bdf8' stroke-width='3'/><text x='30' y='24' fill='#e2e8f0' font-size='13' font-family='sans-serif'>Harmonic Superposition Signal</text></svg>"
+        },
+        circle: {
+          caption: "Unit circle sampling for Monte Carlo pi estimation",
+          svg: "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='160' viewBox='0 0 220 160'><rect width='220' height='160' fill='#0f172a' rx='8'/><rect x='45' y='15' width='130' height='130' fill='none' stroke='#64748b' stroke-width='1.5'/><circle cx='110' cy='80' r='65' fill='rgba(56,189,248,0.12)' stroke='#38bdf8' stroke-width='2.5'/><circle cx='92' cy='62' r='3' fill='#4ade80'/><circle cx='128' cy='96' r='3' fill='#4ade80'/><circle cx='54' cy='24' r='3' fill='#f87171'/></svg>"
+        }
+      };
+      const item = presets[kind];
+      if (!item) return;
+      const target = document.getElementById(inputId);
+      if (target) target.value = "data:image/svg+xml;utf8," + encodeURIComponent(item.svg);
+      if (captionId) {
+        const cap = document.getElementById(captionId);
+        if (cap && !cap.value.trim()) cap.value = item.caption;
+      }
+      previewImgInput(inputId, previewId);
+    }
+
+    function renderQuestionEditor() {
+      const container = document.getElementById("questionEditorList");
+      if (!container) return;
+      container.innerHTML = adminQuestions.map((q, idx) => {
+        const opts = q.options || [];
+        const optImgs = q.option_images || [];
+        const safeQImg = safeAdminImg(q.image_url);
+        return `
+          <div class="card" style="margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+              <strong style="color:var(--accent);">Question ${idx + 1} (${escapeHtml(q.id)})${safeQImg || optImgs.some(Boolean) ? " · 🖼️ Pictorial" : ""}</strong>
+              <button class="danger" onclick="deleteQuestion('${escapeHtml(q.id)}')">Delete Question</button>
+            </div>
+            <label>Prompt</label>
+            <input type="text" id="edit_prompt_${q.id}" value="${escapeHtml(q.prompt)}" />
+
+            <div style="margin-top:0.55rem;padding:0.65rem;border:1px dashed var(--border);border-radius:8px;background:rgba(15,23,42,0.4);">
+              <label style="margin-top:0;">Question Image / Diagram URL (optional)</label>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;margin-top:0.3rem;">
+                <input type="text" id="edit_img_${q.id}" value="${escapeHtml(q.image_url || "")}" placeholder="https://... or data:image/..." style="flex:1;min-width:200px;" oninput="previewImgInput('edit_img_${q.id}', 'edit_img_prev_${q.id}')" />
+                <label class="secondary" style="margin:0;padding:0.4rem 0.65rem;border-radius:8px;cursor:pointer;font-size:0.8rem;border:1px solid var(--border);background:rgba(30,41,59,0.9);color:var(--text);">
+                  📁 Upload
+                  <input type="file" accept="image/*" style="display:none;" onchange="readImageFileToInput(this, 'edit_img_${q.id}', 'edit_img_prev_${q.id}')" />
+                </label>
+                <button type="button" class="secondary" style="font-size:0.78rem;padding:0.38rem 0.6rem;" onclick="clearImgField('edit_img_${q.id}', 'edit_img_prev_${q.id}', 'edit_cap_${q.id}')">Clear</button>
+              </div>
+              <input type="text" id="edit_cap_${q.id}" value="${escapeHtml(q.image_caption || "")}" placeholder="Optional image caption..." style="margin-top:0.4rem;" />
+              <div id="edit_img_prev_${q.id}" style="margin-top:0.45rem;">${safeQImg ? `<img src="${escapeHtml(safeQImg)}" alt="Question image" style="max-width:100%;max-height:170px;border-radius:8px;border:1px solid var(--border);background:#0b1120;" />` : ""}</div>
+            </div>
+
+            <div class="two-col" style="margin-top:0.35rem;">
+              ${[0, 1, 2, 3].map(i => {
+                const safeOptImg = safeAdminImg(optImgs[i]);
+                return `
+                <div>
+                  <label>Option ${i + 1}${i >= 2 ? " (optional)" : ""}</label>
+                  <input type="text" id="edit_opt_${q.id}_${i}" value="${escapeHtml(opts[i] || "")}" placeholder="Option ${i + 1} text" />
+                  <div style="display:flex;gap:0.35rem;margin-top:0.25rem;align-items:center;">
+                    <input type="text" id="edit_opt_img_${q.id}_${i}" value="${escapeHtml(optImgs[i] || "")}" placeholder="Option ${i + 1} image URL" style="flex:1;font-size:0.78rem;" oninput="previewImgInput('edit_opt_img_${q.id}_${i}', 'edit_opt_prev_${q.id}_${i}')" />
+                    <label class="secondary" style="margin:0;padding:0.3rem 0.5rem;border-radius:6px;cursor:pointer;font-size:0.75rem;border:1px solid var(--border);">📁<input type="file" accept="image/*" style="display:none;" onchange="readImageFileToInput(this, 'edit_opt_img_${q.id}_${i}', 'edit_opt_prev_${q.id}_${i}')" /></label>
+                  </div>
+                  <div id="edit_opt_prev_${q.id}_${i}" style="margin-top:0.3rem;">${safeOptImg ? `<img src="${escapeHtml(safeOptImg)}" alt="Opt ${i + 1}" style="max-width:120px;max-height:60px;border-radius:6px;border:1px solid var(--border);" />` : ""}</div>
+                </div>`;
+              }).join("")}
+            </div>
+            <label>Correct Option</label>
+            <select id="edit_correct_${q.id}">
+              ${[0, 1, 2, 3].map(i => `<option value="${i}" ${q.correct_index === i ? "selected" : ""}>Option ${i + 1}</option>`).join("")}
+            </select>
+            <label>Solution / Explanation</label>
+            <textarea id="edit_exp_${q.id}">${escapeHtml(q.explanation || "")}</textarea>
+            <button class="secondary" style="margin-top:0.75rem;" onclick="saveQuestion('${escapeHtml(q.id)}')">💾 Save Changes</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function collectOptionPairs(textIds, imgIds) {
+      const options = [];
+      const option_images = [];
+      for (let i = 0; i < textIds.length; i++) {
+        const txt = (document.getElementById(textIds[i])?.value || "").trim();
+        const img = (document.getElementById(imgIds[i])?.value || "").trim();
+        if (txt || img) {
+          options.push(txt || `Option ${options.length + 1}`);
+          option_images.push(img);
+        }
+      }
+      return { options, option_images };
+    }
+
+    async function saveQuestion(qid) {
+      const prompt = document.getElementById(`edit_prompt_${qid}`).value.trim();
+      const image_url = document.getElementById(`edit_img_${qid}`).value.trim();
+      const image_caption = document.getElementById(`edit_cap_${qid}`).value.trim();
+      const { options, option_images } = collectOptionPairs(
+        [0, 1, 2, 3].map(i => `edit_opt_${qid}_${i}`),
+        [0, 1, 2, 3].map(i => `edit_opt_img_${qid}_${i}`)
+      );
+      const correct_index = parseInt(document.getElementById(`edit_correct_${qid}`).value, 10);
+      const explanation = document.getElementById(`edit_exp_${qid}`).value.trim();
+      const fb = document.getElementById("questionEditorFeedback");
+
+      const res = await fetch(`${API}/api/admin/questions/${qid}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-Admin-Token": adminToken },
+        body: JSON.stringify({ prompt, image_url, image_caption, options, option_images, correct_index, explanation })
+      });
+      const data = await res.json();
+      if (!res.ok) { fb.style.color = "var(--danger)"; fb.textContent = data.detail || "Could not update."; return; }
+      fb.style.color = "var(--success)";
+      fb.textContent = `Saved ${qid}. Student Portal & Solution Page updated.`;
+      await loadQuestions();
+    }
+
+    async function addQuestion() {
+      const prompt = document.getElementById("newQPrompt").value.trim();
+      const image_url = document.getElementById("newQImageUrl").value.trim();
+      const image_caption = document.getElementById("newQImageCaption").value.trim();
+      const { options, option_images } = collectOptionPairs(
+        [0, 1, 2, 3].map(i => `newQOpt${i}`),
+        [0, 1, 2, 3].map(i => `newQOptImg${i}`)
+      );
+      const correct_index = parseInt(document.getElementById("newQCorrect").value, 10);
+      const explanation = document.getElementById("newQExplanation").value.trim();
+      const fb = document.getElementById("questionEditorFeedback");
+
+      const res = await fetch(`${API}/api/admin/questions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Token": adminToken },
+        body: JSON.stringify({ prompt, image_url, image_caption, options, option_images, correct_index, explanation })
+      });
+      const data = await res.json();
+      if (!res.ok) { fb.style.color = "var(--danger)"; fb.textContent = data.detail || "Could not add."; return; }
+      document.getElementById("newQPrompt").value = "";
+      clearImgField("newQImageUrl", "newQImagePreview", "newQImageCaption");
+      [0, 1, 2, 3].forEach(i => {
+        document.getElementById(`newQOpt${i}`).value = "";
+        document.getElementById(`newQOptImg${i}`).value = "";
+      });
+      document.getElementById("newQExplanation").value = "";
+      fb.style.color = "var(--success)";
+      fb.textContent = "Added new question.";
+      await loadQuestions();
+    }
+
+    async function deleteQuestion(qid) {
+      const fb = document.getElementById("questionEditorFeedback");
+      const res = await fetch(`${API}/api/admin/questions/${qid}`, { method: "DELETE", headers: { "X-Admin-Token": adminToken } });
+      const data = await res.json();
+      if (!res.ok) { fb.style.color = "var(--danger)"; fb.textContent = data.detail || "Could not delete."; return; }
+      fb.style.color = "var(--success)";
+      fb.textContent = `Deleted ${qid}.`;
+      await loadQuestions();
+    }
+
+    async function resetQuestionBank() {
+      await fetch(`${API}/api/admin/questions/reset`, { method: "POST", headers: { "X-Admin-Token": adminToken } });
+      document.getElementById("questionEditorFeedback").textContent = "Reset questions to default.";
+      await loadQuestions();
+    }
+
+    function renderSolutionPage() {
+      const container = document.getElementById("solutionPageContent");
+      if (!container) return;
+      container.innerHTML = `<div class="card">
+        <h3 style="color:var(--accent);margin-bottom:0.75rem;">π-Rates Expo Concept Challenge (${adminQuestions.length} Questions)</h3>
+        ${adminQuestions.map((q, idx) => {
+          const safeQImg = safeAdminImg(q.image_url);
+          const optImgs = q.option_images || [];
+          return `
+          <div style="padding:0.9rem 0;border-top:1px solid var(--border);">
+            <div style="font-weight:600;margin-bottom:0.5rem;">Q${idx + 1}. ${escapeHtml(q.prompt)}</div>
+            ${safeQImg ? `
+              <div style="margin:0.45rem 0 0.7rem;">
+                <img src="${escapeHtml(safeQImg)}" alt="Question ${idx + 1} diagram" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--border);background:#0b1120;" />
+                ${q.image_caption ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:0.25rem;">${escapeHtml(q.image_caption)}</div>` : ""}
+              </div>` : ""}
+            ${(q.options || []).map((opt, optIdx) => {
+              const safeOptImg = safeAdminImg(optImgs[optIdx]);
+              return `
+              <div class="sol-option ${optIdx === q.correct_index ? "correct" : ""}">
+                <span style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  ${safeOptImg ? `<img src="${escapeHtml(safeOptImg)}" alt="Option ${optIdx + 1}" style="max-width:140px;max-height:70px;border-radius:6px;border:1px solid var(--border);background:#0b1120;" />` : ""}
+                  <span>${String.fromCharCode(65 + optIdx)}. ${escapeHtml(opt)}</span>
+                </span>
+                ${optIdx === q.correct_index ? "<span>✓ Correct Answer</span>" : ""}
+              </div>`;
+            }).join("")}
+            <div class="sol-explanation"><strong>Solution:</strong> ${escapeHtml(q.explanation || "")}</div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }
+
+    checkBackend();
+    refreshDashboard();
+  </script>
+  <script src="js/backdrop.js"></script>
+</body>
+</html>

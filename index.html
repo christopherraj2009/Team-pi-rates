@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>π-Rates Math Lab — Workspace Sign In</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>π</text></svg>" />
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --surface: #f1f5f9;
+      --border: #d5dfec;
+      --border-soft: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --blue: #0284c7;
+      --sky: #0284c7;
+      --purple: #4f46e5;
+      --green: #059669;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 78% 45% at 50% -10%, rgba(2, 132, 199, 0.09), transparent 68%),
+        radial-gradient(ellipse 50% 40% at 90% 15%, rgba(79, 70, 229, 0.07), transparent 65%),
+        radial-gradient(ellipse 45% 35% at 8% 85%, rgba(5, 150, 105, 0.05), transparent 65%),
+        radial-gradient(rgba(15, 23, 42, 0.085) 1px, transparent 1px),
+        linear-gradient(180deg, #f6f8fc 0%, #edf2f7 55%, #e3eaf3 100%);
+      background-size: auto, auto, auto, 28px 28px, auto;
+      background-attachment: fixed, fixed, fixed, fixed, fixed;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+    .layout {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 1.08fr 430px;
+      gap: 3.5rem;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; max-width: 460px; gap: 2rem; }
+    }
+
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.36rem 0.8rem; border-radius: 999px;
+      background: #ffffff; border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 600; color: #334155;
+      margin-bottom: 1.35rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .hero-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 8px rgba(5, 150, 105, 0.45);
+    }
+    .hero h1 {
+      font-size: 2.55rem; font-weight: 800; line-height: 1.14; letter-spacing: -0.025em;
+      margin-bottom: 1rem; color: var(--text);
+    }
+    .hero-sub {
+      color: var(--muted); font-size: 0.98rem; line-height: 1.6;
+      max-width: 500px; margin-bottom: 1.75rem;
+    }
+    .feature-stack { display: flex; flex-direction: column; gap: 0.85rem; max-width: 500px; }
+    .feature-card {
+      display: flex; align-items: flex-start; gap: 0.95rem;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .feature-icon {
+      width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px;
+      background: rgba(2, 132, 199, 0.1); border: 1px solid rgba(2, 132, 199, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--sky);
+    }
+    .feature-card h3 { font-size: 0.94rem; font-weight: 600; color: var(--text); margin-bottom: 0.22rem; }
+    .feature-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.65rem;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.10);
+    }
+    .card-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+    .brand-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem; color: #fff;
+    }
+    .brand-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .brand-dot { color: var(--dim); margin: 0 0.2rem; }
+    .brand-sub { font-size: 0.82rem; color: var(--muted); }
+    .api-dot {
+      font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .role-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.25rem;
+      margin-bottom: 1rem;
+    }
+    .role-btn {
+      display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; outline: none;
+    }
+    .role-btn.active {
+      background: #ffffff; border-color: var(--border); color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .method-tabs {
+      display: flex; gap: 1.25rem; border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .method-tab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 0.4rem 0.1rem 0.55rem; color: var(--muted); font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; outline: none; margin-bottom: -1px;
+    }
+    .method-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    label.field-label {
+      display: block; font-size: 0.8rem; color: #334155; margin-bottom: 0.35rem; font-weight: 600;
+    }
+    .white-input-wrap { position: relative; margin-bottom: 0.85rem; }
+    .white-input {
+      width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px;
+      border: 1px solid var(--border); background: #ffffff; color: #0f172a;
+      font-size: 0.9rem; font-weight: 500; outline: none;
+    }
+    .white-input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2); }
+    .eye-btn {
+      position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: #64748b; cursor: pointer;
+      display: flex; align-items: center; padding: 0.2rem;
+    }
+    .otp-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.85rem; }
+    .otp-row .white-input { flex: 1; }
+    .send-otp-btn {
+      padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .send-otp-btn:hover { border-color: var(--sky); color: var(--sky); }
+
+    .sec-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.8rem; margin-bottom: 1rem;
+    }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.55rem; font-size: 0.78rem; color: #334155; font-weight: 600;
+    }
+    .sec-badge {
+      font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 999px;
+      background: #ffffff; border: 1px solid var(--border); color: var(--muted);
+    }
+    .sec-canvas-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.55rem; }
+    #secCanvas {
+      flex: 1; height: 48px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0b1324; display: block;
+    }
+    .refresh-btn {
+      width: 44px; height: 48px; border-radius: 8px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+    }
+    .refresh-btn:hover { border-color: var(--sky); color: var(--text); }
+    .sec-input {
+      width: 100%; padding: 0.58rem 0.75rem; border-radius: 8px;
+      border: 1px solid var(--border); background: #ffffff; color: #0f172a;
+      font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase;
+      text-align: center; outline: none;
+    }
+    .sec-input::placeholder { color: var(--dim); letter-spacing: 0.14em; }
+    .sec-input:focus { border-color: var(--blue); }
+
+    .signin-btn {
+      width: 100%; padding: 0.72rem; border: none; border-radius: 8px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      color: #ffffff; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+    }
+    .signin-btn:hover { opacity: 0.94; }
+
+    .divider {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin: 1rem 0 0.8rem; color: var(--dim); font-size: 0.7rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .google-btn {
+      width: 100%; padding: 0.66rem; border-radius: 8px; border: 1px solid #e2e8f0;
+      background: #ffffff; color: #0f172a; font-size: 0.88rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 0.55rem;
+      cursor: pointer;
+    }
+    .google-btn:hover { background: #f1f5f9; }
+
+    .oauth-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      margin-top: 0.6rem; font-size: 0.74rem; color: var(--dim);
+    }
+    .oauth-meta a { color: var(--sky); text-decoration: none; font-weight: 500; }
+    .oauth-meta a:hover { text-decoration: underline; }
+
+    .status-msg {
+      margin-top: 0.65rem; font-size: 0.82rem; min-height: 1.1rem; line-height: 1.4;
+      text-align: center;
+    }
+    .card-footer-links {
+      margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+    }
+    .link-btn {
+      background: transparent; border: none; color: var(--muted); cursor: pointer;
+      font-size: 0.8rem; text-decoration: none;
+    }
+    .link-btn:hover { color: var(--sky); text-decoration: underline; }
+
+    .concept-headings-box {
+      margin-top: 1rem;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .concept-headings-title {
+      font-size: 0.78rem; font-weight: 700; color: var(--sky);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.55rem;
+    }
+    .concept-heading-list {
+      display: flex; flex-wrap: wrap; gap: 0.45rem;
+    }
+    .concept-heading-chip {
+      padding: 0.34rem 0.68rem; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: #1e293b;
+      font-size: 0.78rem; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="hero">
+      <div class="hero-pill">
+        <span class="hero-dot"></span>
+        <span>π-Rates Math Lab</span>
+      </div>
+      <h1>See the engineering maths move—right when you need it.</h1>
+      <p class="hero-sub">
+        Sign in with your referred Gmail account to explore Fourier epicycles, vibrations, Monte Carlo π, Taylor series, Newton–Raphson, and the Expo Concept Challenge.
+      </p>
+
+      <div class="feature-stack">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+          </div>
+          <div>
+            <h3>5 Interactive Visual Simulations</h3>
+            <p>Drag parameters live for Fourier waves, Spring–Mass–Damper ODEs, Monte Carlo darts, Taylor polynomials, and root-finding.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3>Student &amp; Admin Portals</h3>
+            <p>Visitors explore simulations and compete on the Expo leaderboard while admins manage Gmail access, questions, and solutions.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept-headings-box" id="homeConceptHeadings">
+        <div class="concept-headings-title">5 Engineering Mathematics Topics Covered</div>
+        <div class="concept-heading-list">
+          <span class="concept-heading-chip">01 · Fourier Series &amp; Epicycles</span>
+          <span class="concept-heading-chip">02 · Spring–Mass–Damper (ODE)</span>
+          <span class="concept-heading-chip">03 · Monte Carlo Estimation of π</span>
+          <span class="concept-heading-chip">04 · Taylor Series Approximation</span>
+          <span class="concept-heading-chip">05 · Newton–Raphson vs Bisection</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <div class="card-top">
+        <div>
+          <div class="brand-row">
+            <div class="brand-icon">π</div>
+            <div class="brand-title">π-Rates <span class="brand-dot">.</span> Workspace</div>
+          </div>
+          <div class="brand-sub" id="workspaceSub">Sign in to your math expo workspace</div>
+        </div>
+        <span id="apiStatus" class="api-dot">● Checking...</span>
+      </div>
+
+      <div class="role-switch">
+        <button type="button" class="role-btn active" id="roleStudentBtn" onclick="setRole('student')">
+          <span>👤 Student / User</span>
+        </button>
+        <button type="button" class="role-btn" id="roleAdminBtn" onclick="setRole('admin')">
+          <span>🛡️ Administrator</span>
+        </button>
+      </div>
+
+      <div class="method-tabs">
+        <button type="button" class="method-tab active" id="tabPasswordBtn" onclick="setMethod('password')">Password</button>
+        <button type="button" class="method-tab" id="tabOtpBtn" onclick="setMethod('otp')">Email OTP</button>
+      </div>
+
+      <label class="field-label" for="loginEmail">Email or Username</label>
+      <div class="white-input-wrap">
+        <input class="white-input" type="email" id="loginEmail" value="student1@gmail.com" placeholder="student1@gmail.com" onkeydown="if(event.key==='Enter') handleSignIn()" />
+      </div>
+
+      <div id="passwordGroup">
+        <label class="field-label" for="loginPassword">Password</label>
+        <div class="white-input-wrap">
+          <input class="white-input" type="password" id="loginPassword" value="24UMA161" placeholder="Enter passcode (default: 24UMA161)" style="padding-right: 2.5rem;" onkeydown="if(event.key==='Enter') handleSignIn()" />
+          <button type="button" class="eye-btn" onclick="togglePasswordVisibility()" title="Show/Hide Password">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="otpGroup" style="display:none;">
+        <label class="field-label" for="loginOtp">Email OTP Code</label>
+        <div class="otp-row">
+          <input class="white-input" type="text" id="loginOtp" placeholder="6-digit OTP" maxlength="6" onkeydown="if(event.key==='Enter') handleSignIn()" />
+          <button type="button" class="send-otp-btn" onclick="requestOtp()">Send OTP</button>
+        </div>
+      </div>
+
+      <div class="sec-box">
+        <div class="sec-head">
+          <span>Security Verification</span>
+          <span class="sec-badge" id="capsIndicator">🔒 CAPS LOCK ENFORCED</span>
+        </div>
+        <div class="sec-canvas-row">
+          <canvas id="secCanvas" width="260" height="48"></canvas>
+          <button type="button" class="refresh-btn" onclick="generateSecurityCode()" title="Refresh code">↻</button>
+        </div>
+        <input class="sec-input" type="text" id="secCodeInput" maxlength="5" autocapitalize="characters" spellcheck="false" placeholder="ENTER THE 5 CAPITAL LETTERS" oninput="enforceCaptchaCaps(this)" onkeydown="trackCapsLock(event); if(event.key==='Enter') handleSignIn()" />
+      </div>
+
+      <button type="button" class="signin-btn" onclick="handleSignIn()">Sign in</button>
+
+      <div class="divider">OR SIGN IN VIA GMAIL WEB</div>
+
+      <button type="button" class="google-btn" onclick="continueWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="oauth-meta">
+        <span>Google Client ID needed for 1-click OAuth</span>
+        <a href="https://mail.google.com" target="_blank" rel="noopener noreferrer">Open Gmail Web ↗</a>
+      </div>
+
+      <div id="statusMsg" class="status-msg"></div>
+
+      <div class="card-footer-links">
+        <button type="button" class="link-btn" id="resumeSessionBtn" style="display:none; color:var(--sky);" onclick="resumeActiveSession()">
+          Resume active student session
+        </button>
+        <button type="button" class="link-btn" onclick="enterAsGuest()">
+          Browse Simulations as Guest →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:8001";
+    let currentRole = "student";
+    let currentMethod = "password";
+    let currentSecCode = "";
+    let activeStudentEmail = "";
+    let activeAdminEmail = "";
+
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById("roleStudentBtn").classList.toggle("active", role === "student");
+      document.getElementById("roleAdminBtn").classList.toggle("active", role === "admin");
+
+      const emailEl = document.getElementById("loginEmail");
+      if (role === "admin") {
+        if (!emailEl.value || emailEl.value === "student1@gmail.com") emailEl.value = "christopherraj2009@gmail.com";
+        emailEl.placeholder = "christopherraj2009@gmail.com";
+        document.getElementById("workspaceSub").textContent = "Sign in to your admin expo console";
+      } else {
+        if (!emailEl.value || emailEl.value === "christopherraj2009@gmail.com") emailEl.value = "student1@gmail.com";
+        emailEl.placeholder = "student1@gmail.com";
+        document.getElementById("workspaceSub").textContent = "Sign in to your math expo workspace";
+      }
+      updateResumeLink();
+      setStatus("", "var(--muted)");
+    }
+
+    function setMethod(method) {
+      currentMethod = method;
+      document.getElementById("tabPasswordBtn").classList.toggle("active", method === "password");
+      document.getElementById("tabOtpBtn").classList.toggle("active", method === "otp");
+      document.getElementById("passwordGroup").style.display = method === "password" ? "block" : "none";
+      document.getElementById("otpGroup").style.display = method === "otp" ? "block" : "none";
+      setStatus("", "var(--muted)");
+    }
+
+    function togglePasswordVisibility() {
+      const pw = document.getElementById("loginPassword");
+      pw.type = pw.type === "password" ? "text" : "password";
+    }
+
+    function setStatus(text, color) {
+      const el = document.getElementById("statusMsg");
+      el.style.color = color || "var(--muted)";
+      el.textContent = text;
+    }
+
+    function enforceCaptchaCaps(el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = el.value.toUpperCase().replace(/[^A-Z]/g, "");
+      if (typeof start === "number" && typeof end === "number") el.setSelectionRange(start, end);
+    }
+
+    function trackCapsLock(e) {
+      const badge = document.getElementById("capsIndicator");
+      if (!badge || !e || typeof e.getModifierState !== "function") return;
+      const capsOn = e.getModifierState("CapsLock");
+      badge.textContent = capsOn ? "🔒 CAPS LOCK ON" : "🔒 CAPS LOCK ENFORCED";
+      badge.style.color = capsOn ? "var(--green)" : "var(--muted)";
+    }
+
+    function generateSecurityCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let code = "";
+      for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      currentSecCode = code;
+
+      const canvas = document.getElementById("secCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      bgGrad.addColorStop(0, "#0b1324");
+      bgGrad.addColorStop(1, "#131d35");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const waveColors = ["rgba(56,189,248,0.4)", "rgba(168,85,247,0.4)", "rgba(250,204,21,0.3)"];
+      waveColors.forEach((col, idx) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= canvas.width; x += 10) {
+          const y = 24 + Math.sin(x * 0.045 + idx * 1.4) * 11;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+
+      const charColors = ["#60a5fa", "#4ade80", "#facc15", "#f472b6", "#c084fc"];
+      for (let i = 0; i < 5; i++) {
+        ctx.save();
+        const x = 36 + i * 46;
+        const y = 31 + (Math.random() * 6 - 3);
+        const angle = (Math.random() * 0.36) - 0.18;
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.font = "bold 22px monospace";
+        ctx.fillStyle = charColors[i % charColors.length];
+        ctx.fillText(code[i], -7, 0);
+        ctx.restore();
+      }
+    }
+
+    async function requestOtp() {
+      const email = document.getElementById("loginEmail").value.trim();
+      if (!email) { setStatus("Enter your Gmail address first.", "var(--danger)"); return; }
+      setStatus("Sending OTP...", "var(--muted)");
+      try {
+        const res = await fetch(`${API}/api/auth/request-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, role: currentRole })
+        });
+        const data = await res.json();
+        if (!res.ok) { setStatus(data.detail || "Could not send OTP.", "var(--danger)"); return; }
+        setStatus(`OTP generated for ${data.email} (Demo OTP: ${data.demo_otp})`, "var(--sky)");
+      } catch {
+        setStatus("Unable to reach FastAPI backend.", "var(--danger)");
+      }
+    }
+
+    async function handleSignIn() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const secEntered = document.getElementById("secCodeInput").value.trim();
+
+      if (!email) { setStatus("Please enter your email address.", "var(--danger)"); return; }
+      if (secEntered !== currentSecCode) {
+        setStatus("Security Verification code does not match. Please try again.", "var(--danger)");
+        generateSecurityCode();
+        document.getElementById("secCodeInput").value = "";
+        return;
+      }
+
+      if (currentMethod === "otp") {
+        const otp = document.getElementById("loginOtp").value.trim();
+        if (!otp) { setStatus("Enter the 6-digit Email OTP code.", "var(--danger)"); return; }
+        setStatus("Verifying OTP...", "var(--muted)");
+        try {
+          const res = await fetch(`${API}/api/auth/verify-otp`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, otp, role: currentRole })
+          });
+          const data = await res.json();
+          if (!res.ok) { setStatus(data.detail || "OTP verification failed.", "var(--danger)"); return; }
+          finishLoginRedirect(currentRole, data.token, data.email);
+        } catch {
+          setStatus("Cannot connect to backend.", "var(--danger)");
+        }
+        return;
+      }
+
+      const password = document.getElementById("loginPassword").value;
+      setStatus("Signing in...", "var(--muted)");
+      try {
+        if (currentRole === "admin") {
+          const res = await fetch(`${API}/api/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, passcode: password })
+          });
+          const data = await res.json();
+          if (!res.ok) { setStatus(data.detail || "Admin sign-in failed.", "var(--danger)"); return; }
+          finishLoginRedirect("admin", data.token, data.email);
+        } else {
+          const res = await fetch(`${API}/api/student/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (!res.ok) { setStatus(data.detail || "Student sign-in failed.", "var(--danger)"); return; }
+          finishLoginRedirect("student", data.token, data.email);
+        }
+      } catch {
+        setStatus("Cannot connect to FastAPI backend on port 8001.", "var(--danger)");
+      }
+    }
+
+    async function continueWithGoogle() {
+      const email = document.getElementById("loginEmail").value.trim();
+      if (!email) {
+        setStatus("Enter your referred Gmail above or configure a Google Client ID for 1-click OAuth.", "var(--sky)");
+        return;
+      }
+      if (currentRole === "admin") {
+        setStatus("Administrator login requires passcode or Email OTP verification.", "var(--sky)");
+        return;
+      }
+      setStatus(`Verifying referred Gmail (${email})...`, "var(--muted)");
+      try {
+        const res = await fetch(`${API}/api/student/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok) { setStatus(data.detail || "Gmail verification failed.", "var(--danger)"); return; }
+        finishLoginRedirect("student", data.token, data.email);
+      } catch {
+        setStatus("Cannot connect to backend.", "var(--danger)");
+      }
+    }
+
+    function finishLoginRedirect(role, token, email) {
+      if (role === "admin") {
+        sessionStorage.setItem("admin_token", token);
+        window.location.href = "/admin.html";
+      } else {
+        sessionStorage.setItem("student_token", token);
+        sessionStorage.setItem("student_email", email);
+        window.location.href = "/student.html";
+      }
+    }
+
+    function enterAsGuest() {
+      sessionStorage.removeItem("student_token");
+      sessionStorage.removeItem("student_email");
+      sessionStorage.removeItem("student_name");
+      window.location.href = "/student.html";
+    }
+
+    function resumeActiveSession() {
+      if (currentRole === "admin" && activeAdminEmail) window.location.href = "/admin.html";
+      else if (activeStudentEmail) window.location.href = "/student.html";
+    }
+
+    function updateResumeLink() {
+      const btn = document.getElementById("resumeSessionBtn");
+      if (currentRole === "admin" && activeAdminEmail) {
+        btn.style.display = "inline-block";
+        btn.textContent = `Resume active admin session (${activeAdminEmail})`;
+      } else if (currentRole === "student" && activeStudentEmail) {
+        btn.style.display = "inline-block";
+        btn.textContent = `Resume active student session (${activeStudentEmail})`;
+      } else {
+        btn.style.display = "none";
+      }
+    }
+
+    async function checkBackendAndSessions() {
+      const pill = document.getElementById("apiStatus");
+      try {
+        const res = await fetch(`${API}/api/portal/config`);
+        if (res.ok) {
+          pill.textContent = "● Online";
+          pill.style.color = "#22c55e";
+        }
+      } catch {
+        pill.textContent = "● Offline";
+        pill.style.color = "#f87171";
+        return;
+      }
+
+      const st = sessionStorage.getItem("student_token");
+      if (st) {
+        try {
+          const r = await fetch(`${API}/api/student/session`, { headers: { "X-Student-Token": st } });
+          const d = await r.json();
+          if (d.valid) activeStudentEmail = d.email;
+          else {
+            sessionStorage.removeItem("student_token");
+            sessionStorage.removeItem("student_email");
+          }
+        } catch {}
+      }
+
+      const at = sessionStorage.getItem("admin_token");
+      if (at) {
+        try {
+          const r = await fetch(`${API}/api/admin/dashboard`, { headers: { "X-Admin-Token": at } });
+          if (r.ok) {
+            const d = await r.json();
+            activeAdminEmail = d.admin_email;
+          } else {
+            sessionStorage.removeItem("admin_token");
+          }
+        } catch {}
+      }
+
+      updateResumeLink();
+    }
+
+    (function initRoute() {
+      const portal = new URLSearchParams(window.location.search).get("portal");
+      if (portal === "admin") setRole("admin");
+      else setRole("student");
+    })();
+
+    generateSecurityCode();
+    checkBackendAndSessions();
+  </script>
+  <script src="js/backdrop.js"></script>
+</body>
+</html>
