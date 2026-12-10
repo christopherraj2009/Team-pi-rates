@@ -289,7 +289,9 @@
   </main>
 
   <script>
-    const API = "http://127.0.0.1:8001";
+    const API = ["127.0.0.1", "localhost"].includes(window.location.hostname)
+      ? "http://127.0.0.1:8001"
+      : window.location.origin;
     let adminToken = sessionStorage.getItem("admin_token") || "";
     let adminQuestions = [];
 

@@ -2,7 +2,9 @@
 (function () {
   "use strict";
   const { $, set } = Lab;
-  const API = "http://127.0.0.1:8001";
+  const API = ["127.0.0.1", "localhost"].includes(window.location.hostname)
+    ? "http://127.0.0.1:8001"
+    : window.location.origin;
   const KEY = "piRatesBestScore";
 
   const FALLBACK_QUESTIONS = [
@@ -147,7 +149,7 @@
       updateSessionUI();
     } catch {
       msg.style.color = "var(--danger)";
-      msg.textContent = "Cannot connect to backend on port 8001.";
+      msg.textContent = `Cannot connect to backend API (${API}).`;
     }
   }
 
@@ -228,7 +230,7 @@
       const list = await res.json();
       renderLeaderboard(list);
     } catch {
-      el.textContent = "Start backend on port 8001 for live leaderboard.";
+      el.textContent = "Live leaderboard unavailable while backend is offline.";
     }
   }
 

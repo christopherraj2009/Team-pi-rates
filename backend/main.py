@@ -1,7 +1,12 @@
+import base64
 import copy
 from datetime import datetime, timezone
+import hashlib
+import hmac
+import json
 import os
 import secrets
+import time
 from typing import Dict, List, Optional
 from urllib.parse import quote
 
@@ -21,6 +26,7 @@ app.add_middleware(
 
 ADMIN_PASSCODE = os.getenv("PIRATES_ADMIN_PASSCODE", "24UMA161")
 STUDENT_PASSCODE = os.getenv("PIRATES_STUDENT_PASSCODE", "24UMA161")
+AUTH_SECRET = os.getenv("PIRATES_AUTH_SECRET", "24uma161-pirates-expo-hmac-key").encode("utf-8")
 
 # ---------- In-Memory State ----------
 
@@ -190,10 +196,46 @@ def _normalize_email(email: str) -> str:
     return email.strip().lower()
 
 
+def _sign_token(role: str, email: str, ttl_seconds: int = 86400) -> str:
+    payload = {"role": role, "email": email, "exp": int(time.time()) + ttl_seconds}
+    raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    b64 = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+    sig = hmac.new(AUTH_SECRET, b64.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{b64}.{sig}"
+
+
+def _verify_token(token: Optional[str], expected_role: str) -> str:
+    if not token:
+        return ""
+    if expected_role == "admin" and token in admin_tokens:
+        return admin_tokens[token]
+    if expected_role == "student" and token in student_tokens:
+        return student_tokens[token]
+    try:
+        b64, sig = token.split(".", 1)
+        expected_sig = hmac.new(AUTH_SECRET, b64.encode("ascii"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, expected_sig):
+            return ""
+        pad = "=" * (-len(b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode((b64 + pad).encode("ascii")).decode("utf-8"))
+        if payload.get("role") != expected_role or int(payload.get("exp", 0)) < int(time.time()):
+            return ""
+        return _normalize_email(payload.get("email", ""))
+    except Exception:
+        return ""
+
+
+def _hmac_otp_for_slot(role: str, email: str, slot: int) -> str:
+    digest = hmac.new(AUTH_SECRET, f"otp:{role}:{email}:{slot}".encode("utf-8"), hashlib.sha256).digest()
+    num = int.from_bytes(digest[:4], "big") % 900000 + 100000
+    return f"{num}"
+
+
 def require_admin(x_admin_token: Optional[str] = Header(default=None)) -> str:
-    if not x_admin_token or x_admin_token not in admin_tokens:
+    email = _verify_token(x_admin_token, "admin")
+    if not email:
         raise HTTPException(status_code=401, detail="Admin authentication required.")
-    return admin_tokens[x_admin_token]
+    return email
 
 
 def _public_leaderboard() -> List[dict]:
@@ -272,7 +314,7 @@ def get_portal_config():
 
 @app.get("/api/student/session")
 def get_student_session(x_student_token: Optional[str] = Header(default=None)):
-    email = student_tokens.get(x_student_token or "", "")
+    email = _verify_token(x_student_token, "student")
     if not email:
         return {"valid": False, "email": ""}
     if portal_config["require_referred_gmail"]:
@@ -297,7 +339,7 @@ def student_login(payload: EmailLoginInput):
     if payload.password is not None and payload.password.strip() != STUDENT_PASSCODE:
         raise HTTPException(status_code=401, detail="Invalid student access passcode (default: 24UMA161).")
 
-    token = secrets.token_urlsafe(24)
+    token = _sign_token("student", email)
     student_tokens[token] = email
     return {"authenticated": True, "email": email, "token": token}
 
@@ -316,7 +358,8 @@ def request_email_otp(payload: OtpRequestInput):
             if email not in referred_student_emails and email not in admin_emails:
                 raise HTTPException(status_code=403, detail="This Gmail is not in the referred access list.")
 
-    code = f"{secrets.randbelow(900000) + 100000}"
+    slot = int(time.time() // 300)
+    code = _hmac_otp_for_slot(payload.role, email, slot)
     otp_challenges[f"{payload.role}:{email}"] = {"code": code}
     return {"sent": True, "email": email, "role": payload.role, "demo_otp": code}
 
@@ -325,12 +368,18 @@ def request_email_otp(payload: OtpRequestInput):
 def verify_email_otp(payload: OtpVerifyInput):
     email = _normalize_email(payload.email)
     key = f"{payload.role}:{email}"
+    submitted = payload.otp.strip()
     record = otp_challenges.get(key)
-    if not record or record["code"] != payload.otp.strip():
+    slot = int(time.time() // 300)
+    valid_stateless = submitted in (
+        _hmac_otp_for_slot(payload.role, email, slot),
+        _hmac_otp_for_slot(payload.role, email, slot - 1),
+    )
+    if (not record or record["code"] != submitted) and not valid_stateless:
         raise HTTPException(status_code=401, detail="Invalid or expired OTP code.")
     otp_challenges.pop(key, None)
 
-    token = secrets.token_urlsafe(24)
+    token = _sign_token(payload.role, email)
     if payload.role == "admin":
         if email not in admin_emails:
             raise HTTPException(status_code=403, detail="Admin access revoked.")
@@ -371,11 +420,11 @@ def submit_expo_quiz(
     x_admin_token: Optional[str] = Header(default=None),
 ):
     global next_entry_id
-    admin_email = admin_tokens.get(x_admin_token or "", "")
+    admin_email = _verify_token(x_admin_token, "admin")
     if not admin_email and not portal_config["enabled_modules"].get("quiz", True):
         raise HTTPException(status_code=403, detail="Expo Concept Challenge is currently paused by the admin.")
 
-    submitter_email = admin_email or student_tokens.get(x_student_token or "", "")
+    submitter_email = admin_email or _verify_token(x_student_token, "student")
     if not admin_email and portal_config["require_referred_gmail"]:
         if not submitter_email:
             raise HTTPException(status_code=401, detail="Please verify a referred Gmail to submit your score.")
@@ -432,7 +481,7 @@ def admin_login(payload: AdminLoginInput):
     if payload.passcode.strip() != ADMIN_PASSCODE:
         raise HTTPException(status_code=401, detail="Invalid admin passcode.")
 
-    token = secrets.token_urlsafe(24)
+    token = _sign_token("admin", email)
     admin_tokens[token] = email
     return {"authenticated": True, "email": email, "token": token}
 
